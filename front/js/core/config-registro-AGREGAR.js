@@ -17,4 +17,4 @@ export const API_REGISTRO_GOOGLE = `${API_BASE}/registro/google`;
 
 // ID de cliente OAuth de Google (Google Cloud Console → APIs y servicios →
 // Credenciales). Tiene que ser EL MISMO que GOOGLE_CLIENT_ID del .env del backend.
-export const GOOGLE_CLIENT_ID = "PEGAR-AQUI.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_ID="596833095283-71h4q6ua9to2otsi7lv73bgv6arseq8g.apps.googleusercontent.com"
