@@ -50,3 +50,11 @@ git config --global user.email "tu@email.com"
 FLUJO BÁSICO:
 git add . → git commit -m "mensaje" → git push
 ```
+-------------------------------------------------------------------------------------
+git checkout main  ---> cambiar a rama main
+
+git checkout -b cu03-solicitar-turno   ---> crea la rama 
+git push -u origin cu03-solicitar-turno    ---> sube a github
+
+git fetch origin     ---> hace merge con main 
+git merge origin/main
