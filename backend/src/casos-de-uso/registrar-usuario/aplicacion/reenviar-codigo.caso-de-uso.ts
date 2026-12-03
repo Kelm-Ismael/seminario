@@ -4,10 +4,10 @@ import {
   buscarUltimoTokenPorUsuario,
   marcarTokenExpirado,
   crearToken
-} from "../../infrastructure/repositories/tokenVerificacion.repository";
-import { buscarUsuarioPorEmail } from "../../infrastructure/repositories/usuario.repository";
-import { generarTokenAleatorio, calcularExpiracion24h } from "../../infrastructure/security/token.util";
-import { enviarCorreoVerificacion } from "../../infrastructure/email/correoVerificacion.service";
+} from "../infraestructura/repositorios/token-verificacion.repositorio";
+import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
+import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio";
 
 // Tiempo mínimo entre reenvíos (coincide con el "Disponible en 59 seg" del mockup)
 const COOLDOWN_REENVIO_SEGUNDOS = 60;

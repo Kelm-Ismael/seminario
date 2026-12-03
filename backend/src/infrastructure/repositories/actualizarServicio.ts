@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Función async para actualizar un servicio
 export const actualizarServicio = async (

@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 import { Cliente } from "../../domain/entities/cliente.entity";
 
 

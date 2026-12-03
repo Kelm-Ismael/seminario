@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Función async para obtener un cliente por su id
 export const obtenerClientePorId = async (id: number) => {

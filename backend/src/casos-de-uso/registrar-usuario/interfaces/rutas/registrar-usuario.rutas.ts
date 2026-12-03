@@ -6,7 +6,7 @@ import {
   reenviarCodigoController,
   iniciarRegistroGoogleController,
   registrarUsuarioGoogleController
-} from "../controllers/usuario.controller";
+} from "../controladores/registrar-usuario.controlador";
 
 const router = Router();
 

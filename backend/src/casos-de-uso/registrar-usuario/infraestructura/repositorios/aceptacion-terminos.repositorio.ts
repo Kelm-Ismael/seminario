@@ -1,7 +1,7 @@
 // Archivo NUEVO — CU-01 "Registrarse", RN9
 // Guarda la constancia de que el usuario aceptó los Términos y Condiciones
 // y la Política de Privacidad (fecha, hora y versión aceptada).
-import { pool } from "../../config/db";
+import { pool } from "../../../../configuracion/db";
 
 // Versiones vigentes de los documentos. Cuando se publique una versión
 // nueva de Términos o Política, se cambia acá.

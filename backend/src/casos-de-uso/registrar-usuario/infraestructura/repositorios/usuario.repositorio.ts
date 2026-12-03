@@ -1,5 +1,5 @@
-import { pool } from "../../config/db";
-import { Usuario } from "../../domain/entities/usuario.entity";
+import { pool } from "../../../../configuracion/db";
+import { Usuario } from "../../dominio/usuario.entidad";
 
 // Función async para crear un usuario (Escenario 2: Registrarse)
 export const crearUsuario = async (

@@ -1,9 +1,12 @@
-
 import path from "node:path";
 import express, { type Application } from "express";
 import cors from "cors";
 
-import usuarioRoutes from "./interfaces/routes/usuario.routes";
+// Casos de uso
+import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/rutas/registrar-usuario.rutas";
+
+
+// Pendientes de migrar a casos de uso
 import turnoRoutes from "./interfaces/routes/turno.routes";
 import servicioRoutes from "./interfaces/routes/Servicio.routes";
 import empleadoRoutes from "./interfaces/routes/empleado.routes";
@@ -19,7 +22,7 @@ const FRONTEND_DIR = path.resolve(process.cwd(), "..", "Front");
 app.use(express.static(FRONTEND_DIR));
 
 // Rutas de la API
-app.use(usuarioRoutes);                  // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google...
+app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google
 app.use("/turnos", turnoRoutes);         // /turnos
 app.use("/servicios", servicioRoutes);   // /servicios
 app.use("/empleados", empleadoRoutes);   // /empleados

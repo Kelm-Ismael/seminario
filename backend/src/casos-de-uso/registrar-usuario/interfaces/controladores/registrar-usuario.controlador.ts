@@ -1,11 +1,11 @@
 // Archivo NUEVO — issue #20
 import { Request, Response } from "express";
-import { registrarUsuarioCasoDeUso } from "../../aplication/use-cases/registrarUsuario";
-import { validarTokenCasoDeUso } from "../../aplication/use-cases/validarToken";
-import { reenviarCodigoCasoDeUso } from "../../aplication/use-cases/reenviarCodigo";
-import { iniciarRegistroGoogleCasoDeUso } from "../../aplication/use-cases/iniciarRegistroGoogle";
-import { registrarUsuarioGoogleCasoDeUso } from "../../aplication/use-cases/registrarUsuarioGoogle";
-import { MENSAJES_ERROR_VALIDACION } from "../../infrastructure/validation/registroValidaciones.util";
+import { registrarUsuarioCasoDeUso } from "../../aplicacion/registrar-usuario.caso-de-uso";
+import { validarTokenCasoDeUso } from "../../aplicacion/validar-token.caso-de-uso";
+import { reenviarCodigoCasoDeUso } from "../../aplicacion/reenviar-codigo.caso-de-uso";
+import { iniciarRegistroGoogleCasoDeUso } from "../../aplicacion/iniciar-registro-google.caso-de-uso";
+import { registrarUsuarioGoogleCasoDeUso } from "../../aplicacion/registrar-usuario-google.caso-de-uso";
+import { MENSAJES_ERROR_VALIDACION } from "../../infraestructura/validacion/registro.validaciones";
 
 // POST /registro
 export const registrarUsuarioController = async (req: Request, res: Response) => {

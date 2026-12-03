@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Función async para obtener un empleado por su id
 export const obtenerEmpleadoPorId = async (id: number) => {

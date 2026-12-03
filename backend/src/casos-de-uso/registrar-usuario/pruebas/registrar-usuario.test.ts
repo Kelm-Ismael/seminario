@@ -5,25 +5,25 @@
 // token y envío de email) se mockean: un test unitario no debe tocar
 // la base de datos real ni mandar un correo real.
 
-import { registrarUsuarioCasoDeUso } from "../registrarUsuario";
+import { registrarUsuarioCasoDeUso } from "../aplicacion/registrar-usuario.caso-de-uso";
 
-import { crearUsuario, buscarUsuarioPorEmail } from "../../../infrastructure/repositories/usuario.repository";
+import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
 import { crearClienteDesdeRegistro } from "../../../infrastructure/repositories/cliente.repository";
-import { crearToken } from "../../../infrastructure/repositories/tokenVerificacion.repository";
+import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio";
 import { registrarEvento } from "../../../infrastructure/repositories/logAuditoria.repository";
-import { hashPassword } from "../../../infrastructure/security/password.util";
-import { generarTokenAleatorio, calcularExpiracion24h } from "../../../infrastructure/security/token.util";
-import { enviarCorreoVerificacion } from "../../../infrastructure/email/correoVerificacion.service";
-import { registrarAceptacionTerminos } from "../../../infrastructure/repositories/aceptacionTerminos.repository";
+import { hashPassword } from "../infraestructura/seguridad/contrasena.util";
+import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio";
+import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio";
 
-jest.mock("../../../infrastructure/repositories/usuario.repository");
+jest.mock("../infraestructura/repositorios/usuario.repositorio");
 jest.mock("../../../infrastructure/repositories/cliente.repository");
-jest.mock("../../../infrastructure/repositories/tokenVerificacion.repository");
+jest.mock("../infraestructura/repositorios/token-verificacion.repositorio");
 jest.mock("../../../infrastructure/repositories/logAuditoria.repository");
-jest.mock("../../../infrastructure/security/password.util");
-jest.mock("../../../infrastructure/security/token.util");
-jest.mock("../../../infrastructure/email/correoVerificacion.service");
-jest.mock("../../../infrastructure/repositories/aceptacionTerminos.repository");
+jest.mock("../infraestructura/seguridad/contrasena.util");
+jest.mock("../infraestructura/seguridad/token.util");
+jest.mock("../infraestructura/email/correo-verificacion.servicio");
+jest.mock("../infraestructura/repositorios/aceptacion-terminos.repositorio");
 
 // Casteamos los mocks para poder usar .mockResolvedValue / .mockReturnValue
 // con el tipado de Jest.

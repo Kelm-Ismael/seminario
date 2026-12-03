@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Función async para eliminar un cliente
 export const eliminarCliente = async (id: number) => {

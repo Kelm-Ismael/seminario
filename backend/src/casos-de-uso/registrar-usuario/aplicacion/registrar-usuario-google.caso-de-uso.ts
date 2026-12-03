@@ -4,15 +4,15 @@
 // nacimiento en la pantalla intermedia. La cuenta queda "activa" directo:
 // Google ya verificó el email, así que no hace falta el código de 6
 // dígitos que usa el registro por email.
-import { crearUsuario, buscarUsuarioPorEmail } from "../../infrastructure/repositories/usuario.repository";
-import { crearClienteDesdeRegistroGoogle, buscarClientePorGoogleId } from "../../infrastructure/repositories/cliente.repository";
-import { registrarEvento } from "../../infrastructure/repositories/logAuditoria.repository";
+import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
+import { crearClienteDesdeRegistroGoogle, buscarClientePorGoogleId } from "../../../infrastructure/repositories/cliente.repository";
+import { registrarEvento } from "../../../infrastructure/repositories/logAuditoria.repository";
 import {
   formatoCelularValido, fechaNacimientoValida,
   MENSAJE_CELULAR_INVALIDO, MENSAJE_TERMINOS_NO_ACEPTADOS
-} from "../../infrastructure/validation/registroValidaciones.util";
+} from "../infraestructura/validacion/registro.validaciones";
 // CU-01, RN9 — constancia de aceptación de Términos y Política de Privacidad
-import { registrarAceptacionTerminos } from "../../infrastructure/repositories/aceptacionTerminos.repository";
+import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio";
 
 interface DatosRegistroGoogle {
   googleId: string;

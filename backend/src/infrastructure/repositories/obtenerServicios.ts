@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Función async para obtener todos los servicios
 export const obtenerServicios = async () => {

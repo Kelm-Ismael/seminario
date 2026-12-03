@@ -1,8 +1,8 @@
 // Punto de entrada A backend.
 
 import { app } from './app.js';
-import { conexion_db } from '../src/config/db.js';
-import { PORT } from '../src/config/env.js';
+import { conexion_db } from '../src/configuracion/db.js';
+import { PORT } from '../src/configuracion/env.js';
 
 
 app.listen(PORT, async () => {

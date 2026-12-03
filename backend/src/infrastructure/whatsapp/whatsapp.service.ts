@@ -1,5 +1,5 @@
 import { twilioClient } from "./twilio.client";
-import { TWILIO_WHATSAPP_FROM } from "../../config/env";
+import { TWILIO_WHATSAPP_FROM } from "../../configuracion/env";
 
 // Formatea un teléfono argentino a formato WhatsApp de Twilio.
 // Asume que "telefono" viene sin espacios/guiones raros y sin código de país.

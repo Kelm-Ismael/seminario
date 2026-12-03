@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../configuracion/db";
 
 // Baja lógica (igual que servicios), para no romper turnos históricos
 // que referencian este empleado.

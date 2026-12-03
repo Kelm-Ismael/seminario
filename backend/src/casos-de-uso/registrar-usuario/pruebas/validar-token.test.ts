@@ -4,19 +4,19 @@
 // con el código de 6 dígitos). Se mockean todos los repositorios: un test
 // unitario no debe tocar la base de datos real.
 
-import { validarTokenCasoDeUso } from "../validarToken";
+import { validarTokenCasoDeUso } from "../aplicacion/validar-token.caso-de-uso";
 
 import {
   buscarTokenActivoPorUsuario,
   marcarTokenUtilizado,
   marcarTokenExpirado,
   incrementarIntentosFallidos
-} from "../../../infrastructure/repositories/tokenVerificacion.repository";
-import { buscarUsuarioPorEmail, actualizarEstadoCuenta } from "../../../infrastructure/repositories/usuario.repository";
+} from "../infraestructura/repositorios/token-verificacion.repositorio";
+import { buscarUsuarioPorEmail, actualizarEstadoCuenta } from "../infraestructura/repositorios/usuario.repositorio";
 import { registrarEvento } from "../../../infrastructure/repositories/logAuditoria.repository";
 
-jest.mock("../../../infrastructure/repositories/tokenVerificacion.repository");
-jest.mock("../../../infrastructure/repositories/usuario.repository");
+jest.mock("../infraestructura/repositorios/token-verificacion.repositorio");
+jest.mock("../infraestructura/repositorios/usuario.repositorio");
 jest.mock("../../../infrastructure/repositories/logAuditoria.repository");
 
 const mockBuscarTokenActivoPorUsuario = buscarTokenActivoPorUsuario as jest.Mock;

@@ -5,21 +5,21 @@
 // envío de mail: un test unitario no debe tocar la DB real ni mandar
 // un correo real.
 
-import { reenviarCodigoCasoDeUso } from "../reenviarCodigo";
+import { reenviarCodigoCasoDeUso } from "../aplicacion/reenviar-codigo.caso-de-uso";
 
 import {
   buscarUltimoTokenPorUsuario,
   marcarTokenExpirado,
   crearToken
-} from "../../../infrastructure/repositories/tokenVerificacion.repository";
-import { buscarUsuarioPorEmail } from "../../../infrastructure/repositories/usuario.repository";
-import { generarTokenAleatorio, calcularExpiracion24h } from "../../../infrastructure/security/token.util";
-import { enviarCorreoVerificacion } from "../../../infrastructure/email/correoVerificacion.service";
+} from "../infraestructura/repositorios/token-verificacion.repositorio";
+import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
+import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio";
 
-jest.mock("../../../infrastructure/repositories/tokenVerificacion.repository");
-jest.mock("../../../infrastructure/repositories/usuario.repository");
-jest.mock("../../../infrastructure/security/token.util");
-jest.mock("../../../infrastructure/email/correoVerificacion.service");
+jest.mock("../infraestructura/repositorios/token-verificacion.repositorio");
+jest.mock("../infraestructura/repositorios/usuario.repositorio");
+jest.mock("../infraestructura/seguridad/token.util");
+jest.mock("../infraestructura/email/correo-verificacion.servicio");
 
 const mockBuscarUltimoTokenPorUsuario = buscarUltimoTokenPorUsuario as jest.Mock;
 const mockMarcarTokenExpirado = marcarTokenExpirado as jest.Mock;
