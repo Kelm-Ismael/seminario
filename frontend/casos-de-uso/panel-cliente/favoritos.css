@@ -1,0 +1,24 @@
+/* Estilos propios de favoritos.html. */
+
+
+/* ==========================================================
+   FAVORITOS — servicios (lista con corazón / eliminar)
+========================================================== */
+.servicio-fav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.servicio-fav-item:last-child { border-bottom: none; }
+
+.servicio-fav-item .info { flex: 1; }
+.servicio-fav-item .info h4 { font-size: var(--font-sm, 14px); margin-bottom: 2px; }
+.servicio-fav-item .info p { font-size: var(--font-xs, 12px); color: var(--muted); }
+
+.servicio-fav-item .acciones { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.servicio-fav-item .heart { color: var(--primary); cursor: pointer; }
+.servicio-fav-item .trash { color: var(--muted); cursor: pointer; }
+.servicio-fav-item .trash:hover { color: var(--danger); }

@@ -1,0 +1,48 @@
+/* Estilos propios de agenda.html. */
+
+
+/* ----------------------------------------------------------
+   3) AGENDA — barra de navegación de día
+---------------------------------------------------------- */
+.agenda-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md, 16px);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg, 24px);
+}
+
+.agenda-nav-dia {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.agenda-nav-dia button {
+    background: var(--card);
+    color: var(--dark);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 14px;
+}
+
+.agenda-nav-dia button:hover { background: var(--primary); color: #fff; }
+
+.agenda-nav-dia .fecha-actual {
+    font-weight: var(--font-semibold, 600);
+    color: var(--dark);
+    min-width: 190px;
+    text-align: center;
+    font-size: var(--font-sm, 14px);
+}
+
+/* Nota de vista semanal (placeholder, todavía no hay grilla semanal) */
+.agenda-semana-placeholder {
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--font-sm, 14px);
+    padding: var(--space-xl, 32px) 0;
+}

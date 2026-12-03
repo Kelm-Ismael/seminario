@@ -1,0 +1,12 @@
+/* Estilos propios de perfil.html. */
+
+
+.link-editar {
+    font-size: var(--font-sm, 14px);
+    color: var(--primary);
+    font-weight: var(--font-semibold, 600);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+.link-editar:hover { color: var(--primary-hover); }

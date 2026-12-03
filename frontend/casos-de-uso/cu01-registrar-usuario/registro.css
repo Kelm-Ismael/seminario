@@ -1,0 +1,20 @@
+/* Estilos propios de registro.html. */
+
+
+/* Contenedor del botón de Google Identity Services */
+.google-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+}
+
+.google-btn-container:empty {
+    display: none;
+}
+
+.google-btn-container > div,
+.google-btn-container iframe {
+    max-width: 100%;
+}

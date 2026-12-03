@@ -1,0 +1,83 @@
+/* Estilos propios de confirmar-cuenta.html. */
+
+
+/* ==========================================================
+   CASILLEROS DEL CÓDIGO DE 6 DÍGITOS (confirmar-cuenta.html)
+   Se achican con la pantalla para que los 6 entren en una fila.
+========================================================== */
+
+.casilleros {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 52px));
+    justify-content: center;
+    gap: clamp(6px, 2vw, 10px);
+    margin: 8px 0 16px;
+}
+
+.casillero {
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    min-height: 0;
+    text-align: center;
+    font: inherit;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 700;
+    color: var(--dark);
+    background: var(--section);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 12px);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.casillero:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(184, 138, 42, .18);
+}
+
+.casillero:not(:placeholder-shown) {
+    border-color: var(--primary);
+}
+
+/* ==========================================================
+   REENVIAR CÓDIGO + COOLDOWN
+========================================================== */
+
+.reenvio {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 16px 0 4px;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.btn-link:hover {
+    color: var(--primary-hover);
+}
+
+.btn-link:disabled {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: not-allowed;
+}
+
+.cooldown {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.cooldown:empty {
+    display: none;
+}

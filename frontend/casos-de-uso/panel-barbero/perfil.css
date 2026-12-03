@@ -1,0 +1,19 @@
+/* Estilos propios de perfil.html. */
+
+
+/* ----------------------------------------------------------
+   5) PERFIL — chip de rol (barbero/a) junto al avatar
+---------------------------------------------------------- */
+.rol-badge {
+    display: inline-block;
+    margin-top: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: var(--font-semibold, 600);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 4px 12px;
+    border-radius: var(--radius-full, 999px);
+}

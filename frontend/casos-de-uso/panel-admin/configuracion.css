@@ -1,0 +1,7 @@
+/* Estilos propios de configuracion.html. */
+
+
+/* ==========================================================
+   CONFIGURACIÓN — items tipo chevron dentro de una card
+========================================================== */
+.config-card .chevron-item .icon { margin-right: 10px; }

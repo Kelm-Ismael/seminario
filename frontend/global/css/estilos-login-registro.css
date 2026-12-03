@@ -1,0 +1,528 @@
+/* Estilos comunes a las pantallas de login, registro y términos. */
+
+
+/* ----------------------------------------------------------
+   Página
+---------------------------------------------------------- */
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+        radial-gradient(1200px 500px at 100% -10%, rgba(184, 138, 42, .14), transparent 60%),
+        radial-gradient(900px 420px at -10% 110%, rgba(30, 42, 39, .08), transparent 60%),
+        var(--background);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ----------------------------------------------------------
+   Barra superior de marca
+---------------------------------------------------------- */
+.auth-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    background: var(--section);
+    border-bottom: 1px solid var(--border);
+}
+
+.auth-topbar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo-img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.logo-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.2;
+    letter-spacing: .2px;
+}
+
+.logo-subtitle {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+}
+
+/* ----------------------------------------------------------
+   Cuerpo: centra la tarjeta
+---------------------------------------------------------- */
+.auth-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(20px, 5vw, 56px) 16px;
+}
+
+/* ----------------------------------------------------------
+   Tarjeta
+---------------------------------------------------------- */
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--section);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius-lg, 18px);
+    box-shadow: var(--shadow);
+    padding: clamp(24px, 5vw, 40px);
+}
+
+.auth-card--ancha {
+    max-width: 600px;
+}
+
+.auth-card-header {
+    text-align: center;
+    margin-bottom: var(--space-lg, 24px);
+}
+
+.auth-card-header h2 {
+    font-size: clamp(22px, 3.2vw, 26px);
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+}
+
+.auth-card-header p {
+    color: var(--muted);
+    font-size: var(--font-sm, 14px);
+    max-width: 40ch;
+    margin: 0 auto;
+}
+
+/* ----------------------------------------------------------
+   Campos
+---------------------------------------------------------- */
+.form-group {
+    margin-bottom: var(--space-md, 16px);
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 6px;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.input-icon-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 14px;
+    background: var(--section);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 12px);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.input-icon-group:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(184, 138, 42, .18);
+}
+
+.input-icon-group .icon {
+    font-size: 16px;
+    line-height: 1;
+    opacity: .75;
+    flex-shrink: 0;
+}
+
+.input-icon-group input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 12px 0;
+    font: inherit;
+    font-size: 15px;
+    background: transparent;
+    color: var(--text);
+}
+
+.input-icon-group input::placeholder {
+    color: var(--muted);
+    opacity: .8;
+}
+
+/* Campos de solo lectura (datos que vienen de Google) */
+.input-icon-group:has(input[readonly]) {
+    background: var(--card);
+}
+
+.input-icon-group input[readonly] {
+    color: var(--muted);
+    cursor: default;
+}
+
+/* Campo inválido después de que el usuario lo tocó */
+.input-icon-group:has(input:user-invalid) {
+    border-color: var(--danger);
+}
+
+.input-icon-group .toggle-visibility {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-right: -8px;
+    padding: 0;
+    font-size: 16px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.input-icon-group .toggle-visibility:hover {
+    background: var(--card);
+}
+
+.form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.form-actions--una {
+    grid-template-columns: 1fr;
+}
+
+/* ----------------------------------------------------------
+   Botones
+---------------------------------------------------------- */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 20px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary);
+    border: none;
+    border-radius: var(--radius-md, 12px);
+    cursor: pointer;
+    transition: background .2s, transform .1s, box-shadow .2s;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 6px 16px rgba(184, 138, 42, .25);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-primary:focus-visible,
+.btn-social:focus-visible,
+.btn-link:focus-visible {
+    outline: 3px solid rgba(184, 138, 42, .45);
+    outline-offset: 2px;
+}
+
+.btn-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 11px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    background: var(--section);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 12px);
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.btn-social:hover:not(:disabled) {
+    background: var(--card);
+}
+
+.btn-social:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.auth-switch {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: var(--space-md, 16px);
+}
+
+.auth-switch + .auth-switch {
+    margin-top: 8px;
+}
+
+.auth-footer {
+    margin-top: var(--space-lg, 24px);
+    padding-top: var(--space-md, 16px);
+    border-top: 1px solid var(--border);
+}
+
+.auth-footer .auth-switch {
+    margin-top: 0;
+}
+
+.auth-footer .auth-switch + .auth-switch {
+    margin-top: 8px;
+}
+
+.auth-switch a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+@media (max-width: 560px) {
+    .auth-body {
+        align-items: flex-start;
+        padding: 16px 12px 32px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+        border-radius: var(--radius-md, 12px);
+    }
+
+    .form-actions {
+        grid-template-columns: 1fr;
+    }
+
+    /* 16px evita que iOS haga zoom al enfocar un input */
+    .input-icon-group input {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .logo-subtitle {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+/* ==========================================================
+   Variante con vidriera de marca (panel con foto a la izquierda).
+   No la usan las páginas actuales; se conserva por compatibilidad.
+========================================================== */
+.auth-showcase {
+    flex: 1;
+    position: relative;
+    background: url("../../imagenes/silla.png") no-repeat center center;
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-xxl, 48px);
+    overflow: hidden;
+}
+
+.auth-showcase::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--dark);
+    opacity: .82;
+}
+
+.auth-showcase > * {
+    position: relative;
+    z-index: 1;
+}
+
+.auth-panel {
+    flex: 1;
+    background: var(--background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl, 32px);
+}
+
+@media (max-width: 900px) {
+    .auth-showcase {
+        display: none;
+    }
+}
+
+/* ───────────────────────────────────────────────────────────
+   Casilla de Términos y Condiciones + aclaración de obligatorios
+   (CU-01, RN9)
+   ─────────────────────────────────────────────────────────── */
+.check-terminos {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 6px 0 4px;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.check-terminos input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.check-terminos label {
+    cursor: pointer;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
+.check-terminos a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.nota-obligatorios {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--muted);
+}/* Extras para Registro, Confirmá tu cuenta y Completar registro con Google.
+   El shell (.auth-page/.auth-topbar/.auth-body/.auth-card/.form-group/
+   .input-icon-group/.form-actions/.btn-primary/.auth-switch) viene de
+   auth.css. Acá solo lo que auth.css no trae. */
+
+.btn-block {
+    width: 100%;
+}
+
+/* ==========================================================
+   FILAS DE DOS COLUMNAS (nombre/apellido, fecha/celular)
+   Se apilan solas cuando no entran dos columnas de 220px.
+========================================================== */
+
+.fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    column-gap: var(--space-md, 16px);
+}
+
+.fila .form-group {
+    min-width: 0;
+}
+
+/* ==========================================================
+   PREFIJO +54 DENTRO DEL input-icon-group DEL CELULAR
+========================================================== */
+
+.celular-prefijo {
+    flex-shrink: 0;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Fecha: que el texto "dd/mm/aaaa" no quede gris clarito */
+.input-icon-group input[type="date"] {
+    color: var(--text);
+    min-height: 24px;
+}
+
+.input-icon-group input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .6;
+}
+
+/* ==========================================================
+   MENSAJES DE ESTADO (éxito / error del formulario)
+========================================================== */
+
+.mensaje {
+    display: block;
+    min-height: 20px;
+    margin: 4px 0 12px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.mensaje:empty {
+    min-height: 0;
+    margin: 0 0 4px;
+}
+
+.mensaje.error,
+.mensaje.exito {
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.mensaje.error {
+    color: var(--danger);
+    background: rgba(192, 57, 43, .08);
+    border: 1px solid rgba(192, 57, 43, .25);
+}
+
+.mensaje.exito {
+    color: #15803d;
+    background: rgba(22, 163, 74, .08);
+    border: 1px solid rgba(22, 163, 74, .25);
+}

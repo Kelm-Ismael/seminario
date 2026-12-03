@@ -1,0 +1,20 @@
+/* Estilos propios de finanzas.html. */
+
+
+/* Separador decorativo (estilo "signature divider") */
+.signature-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: var(--space-lg, 24px) 0;
+    color: var(--primary);
+}
+
+.signature-divider::before,
+.signature-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+.promo-highlight .pct { font-size: 36px; font-weight: var(--font-bold, 700); color: var(--primary); line-height: 1; }

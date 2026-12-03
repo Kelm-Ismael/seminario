@@ -1,0 +1,38 @@
+/* Estilos propios de notificaciones.html. */
+
+
+/* ==========================================================
+   NOTIFICACIONES
+========================================================== */
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: var(--space-md, 16px) 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+}
+
+.notif-item:last-child { border-bottom: none; }
+
+.notif-item .icon-circle {
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+.notif-item .info { flex: 1; }
+.notif-item .info h4 { font-size: var(--font-sm, 14px); margin-bottom: 2px; }
+.notif-item .info p { font-size: var(--font-xs, 12px); color: var(--muted); margin-bottom: 4px; }
+.notif-item .info time { font-size: 11px; color: var(--muted); }
+
+.notif-item.no-leida { background: var(--card); border-radius: var(--radius-md, 10px); padding-left: 10px; padding-right: 10px; }
+
+.notif-item .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    position: absolute;
+    right: 8px;
+    top: 20px;
+}
