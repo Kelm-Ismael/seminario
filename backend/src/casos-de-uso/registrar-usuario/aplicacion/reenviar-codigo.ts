@@ -4,10 +4,10 @@ import {
   buscarUltimoTokenPorUsuario,
   invalidarToken,
   crearToken
-} from "../infraestructura/repositorios/token-verificacion.repositorio.js";
-import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.js";
-import { generarCodigoVerificacion, calcularVencimientoToken } from "../infraestructura/seguridad/token.util.js";
-import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio.js";
+} from "../infraestructura/repositorios/token-verificacion.repositorio.ts";
+import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { generarCodigoVerificacion, calcularVencimientoToken } from "../infraestructura/seguridad/token.util.ts";
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio.ts";
 
 // Tiempo minimo entre reenvio 59 segundos
 const COOLDOWN_REENVIO_SEGUNDOS = 60;

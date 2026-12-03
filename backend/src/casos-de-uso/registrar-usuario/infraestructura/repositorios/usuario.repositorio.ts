@@ -1,5 +1,5 @@
-import { pool } from "../../../../configuracion/db.js";
-import { Usuario } from "../../dominio/usuario.entidad.js";
+import { pool } from "../../../../configuracion/db.ts";
+import { Usuario } from "../../dominio/usuario.entidad.ts";
 
 // Función  para crear un usuario
 export const crearUsuario = async (

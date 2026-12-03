@@ -6,7 +6,7 @@ import {
     obtenerEmpleadoPorIdController,
     actualizarEmpleadoController,
     eliminarEmpleadoController
-} from "../controladores/empleado.controlador";
+} from "../controladores/empleado.controlador.ts";
 
 const router = Router();
 

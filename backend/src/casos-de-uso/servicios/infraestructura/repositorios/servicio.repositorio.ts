@@ -1,4 +1,4 @@
-import { pool } from "../../../../configuracion/db";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Función async para crear un servicio
 export const crearServicio = async (

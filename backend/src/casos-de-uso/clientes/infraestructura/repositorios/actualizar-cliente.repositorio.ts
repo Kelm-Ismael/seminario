@@ -1,4 +1,4 @@
-import { pool } from "../../../../configuracion/db";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Función async para actualizar un cliente
 export const actualizarCliente = async (

@@ -3,14 +3,14 @@ import express, { type Application } from "express";
 import cors from "cors";
 
 // Casos de uso
-import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/rutas/registrar-usuario.rutas";
+import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 
 
 // Pendientes de migrar a casos de uso
-import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas";
-import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas";
-import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas";
-import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas";
+import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
+import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
+import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas.ts";
+import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas.ts";
 
 export const app: Application = express();
 

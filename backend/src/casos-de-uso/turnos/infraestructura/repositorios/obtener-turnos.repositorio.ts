@@ -1,4 +1,4 @@
-import { pool } from "../../../../configuracion/db";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Función async para obtener todos los turnos
 export const obtenerTurnos = async () => {

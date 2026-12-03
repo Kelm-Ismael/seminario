@@ -1,5 +1,5 @@
-import { pool } from "../../../../configuracion/db";
-import { Cliente } from "../../dominio/cliente.entidad";
+import { pool } from "../../../../configuracion/db.ts";
+import { Cliente } from "../../dominio/cliente.entidad.ts";
 
 
 // Perfil de cliente creado durante el registro (Escenario 2).

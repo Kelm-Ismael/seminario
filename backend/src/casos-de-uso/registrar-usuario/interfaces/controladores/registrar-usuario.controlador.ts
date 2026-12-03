@@ -1,10 +1,10 @@
 // Controladores de la capa de presentación (Express) para el registro y verificación de usuarios.
 import { Request, Response } from "express";
-import { registrarUsuarioCasoDeUso } from "../../aplicacion/registrar-usuario.caso-de-uso.js";
-import { activarCuentaCasoDeUso } from "../../aplicacion/activar-cuenta.caso-de-uso.js";
-import { reenviarCodigoCasoDeUso } from "../../aplicacion/reenviar-codigo.caso-de-uso.js";
-import { verificarCuentaGoogleCasoDeUso } from "../../aplicacion/verificar-cuenta-google.caso-de-uso.js";
-import { registrarConGoogleCasoDeUso } from "../../aplicacion/registrar-con-google.caso-de-uso.js";
+import { registrarUsuarioCasoDeUso } from "../../aplicacion/registrar-usuario.ts";
+import { activarCuentaCasoDeUso } from "../../aplicacion/activar-cuenta.ts";
+import { reenviarCodigoCasoDeUso } from "../../aplicacion/reenviar-codigo.ts";
+import { verificarCuentaGoogleCasoDeUso } from "../../aplicacion/verificar-cuenta-google.ts";
+import { registrarConGoogleCasoDeUso } from "../../aplicacion/registrar-con-google.ts";
 
 // POST /registro
 export const registrarUsuarioController = async (req: Request, res: Response) => {

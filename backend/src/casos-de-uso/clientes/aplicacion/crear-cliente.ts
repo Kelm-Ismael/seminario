@@ -1,6 +1,6 @@
 //importa la funcion del repository
 import { error } from "node:console";
-//import { crearCliente as crearClienteRepository } from "../infraestructura/repositorios/cliente.repositorio";
+//import { crearCliente as crearClienteRepository } from "../infraestructura/repositorios/cliente.repositorio.ts";
 
 //funcion principal del caso de uso
 

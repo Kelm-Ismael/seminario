@@ -1,4 +1,4 @@
-import { crearServicio as crearServicioRepository } from "../infraestructura/repositorios/servicio.repositorio";
+import { crearServicio as crearServicioRepository } from "../infraestructura/repositorios/servicio.repositorio.ts";
 
 export const crearServicioCasoDeUso = async (
     nombre: string,

@@ -2,7 +2,7 @@
 // DTOs = lo que entra y sale por la API (lo que ve el frontend)
 // Separan la entidad interna del contrato HTTP
 
-import { TipoServicio, EstadoTurno } from '../dominio/turno.entidad'
+import { TipoServicio, EstadoTurno } from '../dominio/turno.entidad.ts'
 
 // ── Entrada: lo que manda el frontend al crear un turno ──────────────
 
@@ -39,7 +39,7 @@ export interface ActualizarEstadoDTO {
 // ── Helper: convierte la entidad al DTO de respuesta ─────────────────
 // Lo usás en el controller para no exponer campos internos
 
-import { Turno } from '../dominio/turno.entidad'
+import { Turno } from '../dominio/turno.entidad.ts'
 
 export function turnoToResponseDTO(turno: Turno): TurnoResponseDTO {
   return {

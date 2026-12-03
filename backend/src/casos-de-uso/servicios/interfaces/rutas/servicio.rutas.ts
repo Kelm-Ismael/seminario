@@ -6,7 +6,7 @@ import {
     obtenerServicioPorIdController,
     actualizarServicioController,
     eliminarServicioController
-} from "../controladores/servicio.controlador";
+} from "../controladores/servicio.controlador.ts";
 
 const router = Router();
 

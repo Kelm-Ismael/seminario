@@ -11,6 +11,8 @@
 
     // 🔍 Cómo TypeScript resuelve imports (versión moderna de Node)
     "moduleResolution": "node16",
+        // 📦 Permite escribir imports con .ts (al compilar los convierte a .js)
+    "rewriteRelativeImportExtensions": true,
 
     // ⚙️ Versión de JavaScript de salida (equilibrio entre moderno y compatible)
     "target": "ES2020",

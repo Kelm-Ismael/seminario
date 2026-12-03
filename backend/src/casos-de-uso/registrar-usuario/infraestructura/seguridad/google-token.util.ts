@@ -1,6 +1,6 @@
 //verificacion el idToken que manda Google Identity Services
 
-import { GOOGLE_CLIENT_ID } from "../../../../configuracion/env.js";
+import { GOOGLE_CLIENT_ID } from "../../../../configuracion/env.ts";
 
 export interface PerfilGoogle {
   googleId: string;

@@ -2,7 +2,7 @@
 // Interface pura — define QUÉ se puede hacer, sin decir CÓMO
 // La implementación real va en infrastructure/ con Prisma
 
-import { Turno, EstadoTurno } from './turno.entidad'
+import { Turno, EstadoTurno } from './turno.entidad.ts'
 
 export interface ITurnoRepository {
 

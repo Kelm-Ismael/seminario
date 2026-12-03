@@ -1,11 +1,11 @@
 //(Registrarse) por canal Google SSO
 
-import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.js";
-import { crearClienteGoogle, buscarClientePorGoogleId } from "../infraestructura/repositorios/cliente.repositorio.js";
-import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.js";
-import { validarCelular, validarFechaNacimiento } from "../infraestructura/validacion/registro.validaciones.js";
+import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { crearClienteGoogle, buscarClientePorGoogleId } from "../infraestructura/repositorios/cliente.repositorio.ts";
+import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
+import { validarCelular, validarFechaNacimiento } from "../infraestructura/validacion/registro.validaciones.ts";
 
-import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio.js";
+import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio.ts";
 
 interface DatosRegistroGoogle {
   googleId: string;

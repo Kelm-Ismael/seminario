@@ -1,7 +1,7 @@
 import {
     actualizarTurno as actualizarTurnoRepository,
     existeTurnoEnHorario
-} from "../infraestructura/repositorios/turno.repositorio";
+} from "../infraestructura/repositorios/turno.repositorio.ts";
 
 const ESTADOS_VALIDOS = ["pendiente", "confirmado", "cancelado", "finalizado"];
 

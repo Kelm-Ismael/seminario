@@ -1,16 +1,16 @@
 // Archivo NUEVO — issue #20 (modificado en #21 para el envío real del mail)
 
-import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.js";
-import { crearCliente } from "../infraestructura/repositorios/cliente.repositorio.js";
-import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio.js";
-import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.js";
-import { encriptarPassword } from "../infraestructura/seguridad/contrasena.util.js";
-import { generarCodigoVerificacion, calcularVencimientoToken } from "../infraestructura/seguridad/token.util.js";
+import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { crearCliente } from "../infraestructura/repositorios/cliente.repositorio.ts";
+import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio.ts";
+import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
+import { encriptarPassword } from "../infraestructura/seguridad/contrasena.util.ts";
+import { generarCodigoVerificacion, calcularVencimientoToken } from "../infraestructura/seguridad/token.util.ts";
 
-import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio.js"; // envío del mail de verificación
-import { validarCelular, validarFechaNacimiento, validarPassword } from "../infraestructura/validacion/registro.validaciones.js";
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio.ts"; // envío del mail de verificación
+import { validarCelular, validarFechaNacimiento, validarPassword } from "../infraestructura/validacion/registro.validaciones.ts";
 
-import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio.js"; // constancia de aceptación de Términos y Política de Privacidad
+import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio.ts"; // constancia de aceptación de Términos y Política de Privacidad
 
 interface DatosRegistro {
   email: string;

@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 
-import { crearEmpleadoCasoDeUso } from "../../aplicacion/crear-empleado.caso-de-uso";
-import { obtenerEmpleados } from "../../infraestructura/repositorios/obtener-empleados.repositorio";
-import { obtenerEmpleadoPorId } from "../../infraestructura/repositorios/obtener-empleado-por-id.repositorio";
-import { actualizarEmpleado } from "../../infraestructura/repositorios/actualizar-empleado.repositorio";
-import { eliminarEmpleado } from "../../infraestructura/repositorios/eliminar-empleado.repositorio";
+import { crearEmpleadoCasoDeUso } from "../../aplicacion/crear-empleado.ts";
+import { obtenerEmpleados } from "../../infraestructura/repositorios/obtener-empleados.repositorio.ts";
+import { obtenerEmpleadoPorId } from "../../infraestructura/repositorios/obtener-empleado-por-id.repositorio.ts";
+import { actualizarEmpleado } from "../../infraestructura/repositorios/actualizar-empleado.repositorio.ts";
+import { eliminarEmpleado } from "../../infraestructura/repositorios/eliminar-empleado.repositorio.ts";
 
 // Controller para crear empleado
 // Controller para crear empleado

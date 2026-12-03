@@ -1,5 +1,5 @@
-import { crearTurno } from "../infraestructura/repositorios/turno.repositorio";
-import { existeTurnoEnHorario } from "../infraestructura/repositorios/turno.repositorio";
+import { crearTurno } from "../infraestructura/repositorios/turno.repositorio.ts";
+import { existeTurnoEnHorario } from "../infraestructura/repositorios/turno.repositorio.ts";
 
 //cliente con el mismo id y fecha/hora no puede reservar otro turno
 export const CrearTurnoCasoDeUso = async (datos: any) => {

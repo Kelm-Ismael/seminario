@@ -1,8 +1,8 @@
 import { Request, Response } from "express"; // importar tipos de express
 
-import { crearCliente } from "../../aplicacion/crear-cliente.caso-de-uso"; //impoortar caso de uso
+import { crearCliente } from "../../aplicacion/crear-cliente.ts"; //impoortar caso de uso
 // Importamos función repository
-import { obtenerClientes } from "../../infraestructura/repositorios/obtener-clientes.repositorio";
+import { obtenerClientes } from "../../infraestructura/repositorios/obtener-clientes.repositorio.ts";
 
 
 

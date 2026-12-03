@@ -1,5 +1,5 @@
 
-import { transporter } from "./nodemailer.transporte.js";
+import { transporter } from "./nodemailer.transporte.ts";
 
 // Envía el mail de verificación de cuenta con el código de 6 dígitos.
 export const enviarCorreoVerificacion = async (

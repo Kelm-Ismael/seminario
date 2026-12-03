@@ -5,9 +5,9 @@ import {
   marcarTokenUtilizado,
   invalidarToken,
   registrarIntentoFallido
-} from "../infraestructura/repositorios/token-verificacion.repositorio.js";
-import { buscarUsuarioPorEmail, activarUsuario } from "../infraestructura/repositorios/usuario.repositorio.js";
-import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.js";
+} from "../infraestructura/repositorios/token-verificacion.repositorio.ts";
+import { buscarUsuarioPorEmail, activarUsuario } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
 
 // Máximo de intentos fallidos antes de invalidar el código (obliga a pedir uno nuevo)
 const MAX_INTENTOS_FALLIDOS = 5;

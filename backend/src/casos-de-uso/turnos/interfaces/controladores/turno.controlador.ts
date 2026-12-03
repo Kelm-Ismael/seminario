@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
-import { CrearTurnoCasoDeUso } from "../../aplicacion/crear-turno.caso-de-uso";
-import { actualizarTurnoCasoDeUso } from "../../aplicacion/actualizar-turno.caso-de-uso";
+import { CrearTurnoCasoDeUso } from "../../aplicacion/crear-turno.ts";
+import { actualizarTurnoCasoDeUso } from "../../aplicacion/actualizar-turno.ts";
 
-import { obtenerTurnos } from "../../infraestructura/repositorios/obtener-turnos.repositorio";
+import { obtenerTurnos } from "../../infraestructura/repositorios/obtener-turnos.repositorio.ts";
 import {
   obtenerTurnoPorId,
   cancelarTurno
-} from "../../infraestructura/repositorios/turno.repositorio";
+} from "../../infraestructura/repositorios/turno.repositorio.ts";
 
-import { enviarWhatsApp } from "../../infraestructura/whatsapp/whatsapp.servicio";
+import { enviarWhatsApp } from "../../infraestructura/whatsapp/whatsapp.servicio.ts";
 // Crear turno
 
 

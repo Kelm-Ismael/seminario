@@ -5,7 +5,7 @@ import {
     obtenerTurnoPorIdController,
     actualizarTurnoController,
     cancelarTurnoController
-} from "../controladores/turno.controlador";
+} from "../controladores/turno.controlador.ts";
 
 
 const router = Router();

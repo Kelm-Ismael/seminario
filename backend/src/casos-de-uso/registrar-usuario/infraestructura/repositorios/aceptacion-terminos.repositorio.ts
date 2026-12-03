@@ -1,5 +1,5 @@
 
-import { pool } from "../../../../configuracion/db.js";
+import { pool } from "../../../../configuracion/db.ts";
 
 export const VERSION_TERMINOS = "1.0";
 export const VERSION_POLITICA = "1.0";

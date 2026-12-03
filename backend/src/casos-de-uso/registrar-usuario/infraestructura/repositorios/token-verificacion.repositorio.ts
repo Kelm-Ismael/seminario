@@ -1,5 +1,5 @@
 
-import { pool } from "../../../../configuracion/db.js";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Crea el token de verificación para un usuario recién registrado (24h de validez)
 export const crearToken = async (

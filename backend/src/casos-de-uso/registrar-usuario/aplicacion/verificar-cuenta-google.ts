@@ -1,8 +1,8 @@
 // Registrarse con google sso
 
-import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.js";
-import { buscarClientePorGoogleId } from "../infraestructura/repositorios/cliente.repositorio.js";
-import { verificarTokenGoogle, type PerfilGoogle } from "../infraestructura/seguridad/google-token.util.js";
+import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { buscarClientePorGoogleId } from "../infraestructura/repositorios/cliente.repositorio.ts";
+import { verificarTokenGoogle, type PerfilGoogle } from "../infraestructura/seguridad/google-token.util.ts";
 
 const MENSAJE_CUENTA_EXISTENTE = "Ya existe una cuenta registrada con ese email. Iniciá sesión en su lugar.";
 

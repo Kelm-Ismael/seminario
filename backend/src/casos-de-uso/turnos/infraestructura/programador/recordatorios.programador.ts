@@ -1,6 +1,6 @@
 import cron from "node-cron";
-import { obtenerTurnosDeManana } from "../repositorios/turno.repositorio";
-import { enviarWhatsApp } from "../whatsapp/whatsapp.servicio";
+import { obtenerTurnosDeManana } from "../repositorios/turno.repositorio.ts";
+import { enviarWhatsApp } from "../whatsapp/whatsapp.servicio.ts";
 
 export function iniciarSchedulerRecordatorios() {
 

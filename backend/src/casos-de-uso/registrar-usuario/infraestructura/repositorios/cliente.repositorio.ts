@@ -1,5 +1,5 @@
-import { pool } from "../../../../configuracion/db.js";
-import { Cliente } from "../../dominio/cliente.entidad.js";
+import { pool } from "../../../../configuracion/db.ts";
+import { Cliente } from "../../dominio/cliente.entidad.ts";
 
 // Registro de un cliente 
 

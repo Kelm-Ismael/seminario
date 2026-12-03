@@ -1,4 +1,4 @@
-import { pool } from "../../../../configuracion/db";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Función async para "eliminar" un servicio (baja lógica, no borrado físico)
 // Esto evita romper turnos históricos que referencian este servicio.

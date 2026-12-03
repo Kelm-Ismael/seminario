@@ -1,4 +1,4 @@
-import { pool } from "../../../../configuracion/db";
+import { pool } from "../../../../configuracion/db.ts";
 
 // Crear turno (ya existente)
 export const crearTurno = async (datos: any) => {

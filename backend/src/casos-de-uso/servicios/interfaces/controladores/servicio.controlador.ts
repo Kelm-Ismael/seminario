@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 
-import { crearServicioCasoDeUso } from "../../aplicacion/crear-servicio.caso-de-uso";
-import { obtenerServicios } from "../../infraestructura/repositorios/obtener-servicios.repositorio";
-import { obtenerServicioPorId } from "../../infraestructura/repositorios/obtener-servicio-por-id.repositorio";
-import { actualizarServicio } from "../../infraestructura/repositorios/actualizar-servicio.repositorio";
-import { eliminarServicio } from "../../infraestructura/repositorios/eliminar-servicio.repositorio";
+import { crearServicioCasoDeUso } from "../../aplicacion/crear-servicio.ts";
+import { obtenerServicios } from "../../infraestructura/repositorios/obtener-servicios.repositorio.ts";
+import { obtenerServicioPorId } from "../../infraestructura/repositorios/obtener-servicio-por-id.repositorio.ts";
+import { actualizarServicio } from "../../infraestructura/repositorios/actualizar-servicio.repositorio.ts";
+import { eliminarServicio } from "../../infraestructura/repositorios/eliminar-servicio.repositorio.ts";
 
 // Controller para crear servicio
 export const crearServicioController = async (

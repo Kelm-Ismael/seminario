@@ -1,4 +1,4 @@
-import { crearEmpleado as crearEmpleadoRepository } from "../infraestructura/repositorios/empleado.repositorio";
+import { crearEmpleado as crearEmpleadoRepository } from "../infraestructura/repositorios/empleado.repositorio.ts";
 
 export const crearEmpleadoCasoDeUso = async (
     nombre: string,
