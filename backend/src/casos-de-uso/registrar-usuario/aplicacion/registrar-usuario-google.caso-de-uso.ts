@@ -5,8 +5,8 @@
 // Google ya verificó el email, así que no hace falta el código de 6
 // dígitos que usa el registro por email.
 import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
-import { crearClienteDesdeRegistroGoogle, buscarClientePorGoogleId } from "../../../infrastructure/repositories/cliente.repository";
-import { registrarEvento } from "../../../infrastructure/repositories/logAuditoria.repository";
+import { crearClienteDesdeRegistroGoogle, buscarClientePorGoogleId } from "../../../compartido/clientes/infraestructura/repositorios/cliente.repositorio";
+import { registrarEvento } from "../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio";
 import {
   formatoCelularValido, fechaNacimientoValida,
   MENSAJE_CELULAR_INVALIDO, MENSAJE_TERMINOS_NO_ACEPTADOS

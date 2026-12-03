@@ -8,7 +8,7 @@ import {
   incrementarIntentosFallidos
 } from "../infraestructura/repositorios/token-verificacion.repositorio";
 import { buscarUsuarioPorEmail, actualizarEstadoCuenta } from "../infraestructura/repositorios/usuario.repositorio";
-import { registrarEvento } from "../../../infrastructure/repositories/logAuditoria.repository";
+import { registrarEvento } from "../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio";
 
 // Máximo de intentos fallidos antes de invalidar el código (obliga a pedir uno nuevo)
 const MAX_INTENTOS_FALLIDOS = 5;

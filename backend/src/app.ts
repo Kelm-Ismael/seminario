@@ -7,10 +7,10 @@ import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/r
 
 
 // Pendientes de migrar a casos de uso
-import turnoRoutes from "./interfaces/routes/turno.routes";
-import servicioRoutes from "./interfaces/routes/Servicio.routes";
-import empleadoRoutes from "./interfaces/routes/empleado.routes";
-import clienteRoutes from "./interfaces/routes/cliente.routes";
+import turnoRoutes from "./compartido/turnos/interfaces/rutas/turno.rutas";
+import servicioRoutes from "./compartido/servicios/interfaces/rutas/servicio.rutas";
+import empleadoRoutes from "./compartido/empleados/interfaces/rutas/empleado.rutas";
+import clienteRoutes from "./compartido/clientes/interfaces/rutas/cliente.rutas";
 
 export const app: Application = express();
 
@@ -22,7 +22,7 @@ const FRONTEND_DIR = path.resolve(process.cwd(), "..", "Front");
 app.use(express.static(FRONTEND_DIR));
 
 // Rutas de la API
-app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google
+app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/googlecla
 app.use("/turnos", turnoRoutes);         // /turnos
 app.use("/servicios", servicioRoutes);   // /servicios
 app.use("/empleados", empleadoRoutes);   // /empleados
