@@ -72,7 +72,7 @@ export function inicializarDropdownUsuario() {
     if (btnCerrarSesion) {
         btnCerrarSesion.addEventListener("click", () => {
             // TODO: cuando haya sesión real, limpiar el token/estado de auth acá.
-            window.location.href = "../../index.html";
+            window.location.href = new URL("../../index.html", import.meta.url).href; // index.html de la raíz del front
         });
     }
 }

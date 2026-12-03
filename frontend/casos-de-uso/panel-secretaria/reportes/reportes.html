@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reportes | Panel Recepción</title>
+
+    <link rel="stylesheet" href="../../../global/css/colores-globales.css">
+    <link rel="stylesheet" href="../../../global/css/estilos-paneles.css">
+    <link rel="stylesheet" href="../comun/estilos-del-panel.css">
+    <link rel="stylesheet" href="reportes.css">
+</head>
+<body>
+
+<aside id="sidebar">
+    <div class="panel-brand">
+        <div class="logo-upload" id="logo-upload" title="Cambiar logo del negocio">
+            <div class="avatar-initials avatar-md" id="brand-avatar">DM</div>
+            <img id="brand-logo-img" class="brand-logo-img" alt="Logo del negocio" style="display:none;">
+            <span class="logo-upload-badge">✎</span>
+        </div>
+        <input type="file" id="brand-logo-input" accept="image/*" hidden>
+        <div class="panel-brand-info">
+            <h2>David Martínez</h2>
+            <p>Panel Recepción</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+        <a href="../secretaria/secretaria.html"><span class="icon">🏠</span> Resumen</a>
+        <a href="../agenda/agenda.html"><span class="icon">📅</span> Agenda</a>
+        <a href="../turnos/turnos.html"><span class="icon">📝</span> Turnos</a>
+        <a href="../clientes/clientes.html"><span class="icon">👥</span> Clientes</a>
+        <a href="../servicios/servicios.html"><span class="icon">✂️</span> Servicios</a>
+        <a href="../empleados/empleados.html"><span class="icon">🧑‍💼</span> Empleados</a>
+        <a href="../finanzas/finanzas.html"><span class="icon">💰</span> Mis pagos</a>
+        <a href="./reportes.html" class="active"><span class="icon">📈</span> Reportes</a>
+        <a href="../inventario/inventario.html"><span class="icon">📦</span> Inventario</a>
+        <a href="../promociones/promociones.html"><span class="icon">🏷️</span> Promociones</a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="panel-help">
+        Cualquier duda con el sistema, escribinos.
+        <br>
+        <a href="https://wa.me/5493764000000" target="_blank">Asistencia por WhatsApp</a>
+    </div>
+</aside>
+
+<div class="main-content">
+
+    <header class="panel-topbar">
+        <div class="panel-greeting">
+            <h1>Reportes</h1>
+            <p>Reportes descargables del negocio</p>
+        </div>
+        <div class="panel-topbar-actions">
+            <div class="panel-bell" title="Notificaciones">🔔</div>
+            <div class="panel-user" id="panel-user">
+                <div class="avatar-initials avatar-sm" id="user-avatar">--</div>
+                <img id="user-avatar-img" class="user-avatar-img" alt="Foto de perfil" style="display:none;">
+                <span id="user-nombre">Cargando…</span>
+                <span class="chevron-down">▾</span>
+                <div class="user-dropdown" id="user-dropdown">
+                    <button type="button" class="user-dropdown-item" id="btn-cambiar-foto">Cambiar foto de perfil</button>
+                    <button type="button" class="user-dropdown-item danger" id="btn-cerrar-sesion">Cerrar sesión</button>
+                </div>
+            </div>
+            <input type="file" id="user-avatar-input" accept="image/*" hidden>
+        </div>
+    </header>
+
+    <div class="panel-content">
+
+        <div class="preview-banner">
+            ⚠️ Vista previa — no hay un módulo de reportes en el backend todavía. Esta pantalla es una maqueta de cómo se vería.
+        </div>
+
+        <div class="panel-row">
+
+            <section class="card">
+                <h3>Tipos de reporte</h3>
+                <div class="accion-item"><span class="icon">📅</span> Turnos <small>Listado completo por rango de fechas</small></div>
+                <div class="accion-item"><span class="icon">✂️</span> Servicios <small>Ranking de servicios más vendidos</small></div>
+                <div class="accion-item"><span class="icon">👥</span> Clientes <small>Clientes nuevos y recurrentes</small></div>
+                <div class="accion-item"><span class="icon">🧑‍💼</span> Empleados <small>Turnos atendidos por empleado</small></div>
+                <div class="accion-item"><span class="icon">📋</span> Pagos realizados <small>Solo los pagos que vos registraste</small></div>
+            </section>
+
+            <aside class="panel-stack">
+                <section class="card">
+                    <h3>Mis pagos — ejemplo</h3>
+                    <div class="dato-fila"><span class="label">Período</span><span class="valor">01/05/2026 - 18/05/2026</span></div>
+                    <div class="dato-fila"><span class="label">Pagos registrados por vos</span><span class="valor">$185.000</span></div>
+                    <button type="button" class="btn-outline" style="width:100%; margin-top:14px;" disabled title="Se habilita cuando exista el módulo de reportes">
+                        Descargar reporte
+                    </button>
+                </section>
+            </aside>
+
+        </div>
+
+    </div>
+</div>
+
+<script type="module" src="reportes.js"></script>
+</body>
+</html>

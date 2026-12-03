@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empleados | Panel Recepción</title>
+
+    <link rel="stylesheet" href="../../../global/css/colores-globales.css">
+    <link rel="stylesheet" href="../../../global/css/estilos-paneles.css">
+    <link rel="stylesheet" href="../comun/estilos-del-panel.css">
+    <link rel="stylesheet" href="empleados.css">
+</head>
+<body>
+
+<aside id="sidebar">
+    <div class="panel-brand">
+        <div class="logo-upload" id="logo-upload" title="Cambiar logo del negocio">
+            <div class="avatar-initials avatar-md" id="brand-avatar">DM</div>
+            <img id="brand-logo-img" class="brand-logo-img" alt="Logo del negocio" style="display:none;">
+            <span class="logo-upload-badge">✎</span>
+        </div>
+        <input type="file" id="brand-logo-input" accept="image/*" hidden>
+        <div class="panel-brand-info">
+            <h2>David Martínez</h2>
+            <p>Panel Recepción</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-menu">
+        <a href="../secretaria/secretaria.html"><span class="icon">🏠</span> Resumen</a>
+        <a href="../agenda/agenda.html"><span class="icon">📅</span> Agenda</a>
+        <a href="../turnos/turnos.html"><span class="icon">📝</span> Turnos</a>
+        <a href="../clientes/clientes.html"><span class="icon">👥</span> Clientes</a>
+        <a href="../servicios/servicios.html"><span class="icon">✂️</span> Servicios</a>
+        <a href="./empleados.html" class="active"><span class="icon">🧑‍💼</span> Empleados</a>
+        <a href="../finanzas/finanzas.html"><span class="icon">💰</span> Mis pagos</a>
+        <a href="../reportes/reportes.html"><span class="icon">📈</span> Reportes</a>
+        <a href="../inventario/inventario.html"><span class="icon">📦</span> Inventario</a>
+        <a href="../promociones/promociones.html"><span class="icon">🏷️</span> Promociones</a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="panel-help">
+        Cualquier duda con el sistema, escribinos.
+        <br>
+        <a href="https://wa.me/5493764000000" target="_blank">Asistencia por WhatsApp</a>
+    </div>
+</aside>
+
+<div class="main-content">
+
+    <header class="panel-topbar">
+        <div class="panel-greeting">
+            <h1>Empleados</h1>
+            <p>Listado del personal (solo lectura)</p>
+        </div>
+        <div class="panel-topbar-actions">
+            <div class="panel-bell" title="Notificaciones">🔔</div>
+            <div class="panel-user" id="panel-user">
+                <div class="avatar-initials avatar-sm" id="user-avatar">--</div>
+                <img id="user-avatar-img" class="user-avatar-img" alt="Foto de perfil" style="display:none;">
+                <span id="user-nombre">Cargando…</span>
+                <span class="chevron-down">▾</span>
+                <div class="user-dropdown" id="user-dropdown">
+                    <button type="button" class="user-dropdown-item" id="btn-cambiar-foto">Cambiar foto de perfil</button>
+                    <button type="button" class="user-dropdown-item danger" id="btn-cerrar-sesion">Cerrar sesión</button>
+                </div>
+            </div>
+            <input type="file" id="user-avatar-input" accept="image/*" hidden>
+        </div>
+    </header>
+
+    <div class="panel-content">
+
+        <div class="info-box">
+            <strong>Solo lectura:</strong> el alta, edición y baja de empleados se hace exclusivamente desde el panel de Administrador. Acá podés consultar el personal disponible para asignar un turno.
+        </div>
+
+        <section class="card">
+            <div class="card-header-row">
+                <h3>Personal registrado</h3>
+            </div>
+
+            <div class="filtros-bar">
+                <input type="text" id="buscar-empleado" placeholder="Buscar empleado…">
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Turnos asignados</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-empleados"></tbody>
+            </table>
+            <p class="mensaje-vacio" id="empleados-vacio" style="display:none;">No hay empleados que coincidan con la búsqueda.</p>
+        </section>
+
+    </div>
+</div>
+
+<script type="module" src="empleados.js"></script>
+</body>
+</html>
