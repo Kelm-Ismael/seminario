@@ -1,20 +1,12 @@
-// Archivo NUEVO — validaciones de formato para el registro (Escenario 2).
-// Antes solo se chequeaba que celular y fecha_nacimiento no vinieran vacíos;
-// ahora también se valida que tengan un formato/valor razonable.
+// validaciones de formato para el registro 
 
-// CU-01, RN7: el celular se ingresa en formato internacional, aceptando
-// cualquier país: "+" seguido del código de país y el número, entre 8 y 15
-// dígitos (sin espacios ni guiones).
-const REGEX_CELULAR = /^\+\d{8,15}$/;
+const REGEX_CELULAR = /^\+[1-9]\d{7,14}$/;
 
-export const MENSAJE_CELULAR_INVALIDO =
-  "El celular debe comenzar con + seguido del código de país y el número (entre 8 y 15 dígitos, sin espacios ni guiones)";
-
-export const formatoCelularValido = (celular: string): boolean => {
+export const validarCelular = (celular: string): boolean => {
   return REGEX_CELULAR.test(celular.trim());
 };
 
-// CU-01, RN8: edad mínima 18 años, sin límite máximo.
+// Edad mínima para registrarse (excepción 4c del CU-01). No hay edad máxima.
 export const EDAD_MINIMA = 18;
 
 const calcularEdad = (fechaNacimiento: Date): number => {
@@ -37,7 +29,7 @@ interface ResultadoValidacionFecha {
   motivo?: string;
 }
 
-export const fechaNacimientoValida = (fechaNacimientoStr: string): ResultadoValidacionFecha => {
+export const validarFechaNacimiento = (fechaNacimientoStr: string): ResultadoValidacionFecha => {
   const fecha = new Date(fechaNacimientoStr);
 
   if (Number.isNaN(fecha.getTime())) {
@@ -57,33 +49,10 @@ export const fechaNacimientoValida = (fechaNacimientoStr: string): ResultadoVali
   return { valida: true };
 };
 
-// NUEVO — Regla de negocio #2 del caso de uso CU-01 "Registrarse": la
-// contraseña debe tener una longitud mínima de 8 caracteres e incluir al
-// menos una letra mayúscula, una minúscula y un número.
+// ValidAcion de contraseña
+
 const REGEX_PASSWORD = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;
 
-export const formatoPasswordValido = (password: string): boolean => {
+export const validarPassword = (password: string): boolean => {
   return REGEX_PASSWORD.test(password);
 };
-
-// CU-01, RN9: aceptación obligatoria de Términos y Política de Privacidad.
-export const MENSAJE_TERMINOS_NO_ACEPTADOS =
-  "Tenés que aceptar los Términos y Condiciones y la Política de Privacidad";
-
-// Mensajes de validación que el controlador devuelve como 400 (error del
-// usuario) en lugar de 500 (error del servidor).
-export const MENSAJES_ERROR_VALIDACION: string[] = [
-  "El email es obligatorio",
-  "La contraseña es obligatoria",
-  "La contraseña debe tener al menos 8 caracteres, con al menos una mayúscula, una minúscula y un número",
-  "El nombre es obligatorio",
-  "El apellido es obligatorio",
-  "La fecha de nacimiento es obligatoria",
-  "La fecha de nacimiento no es válida",
-  "La fecha de nacimiento no puede ser una fecha futura",
-  "Tenés que ser mayor de 18 años para registrarte",
-  "El celular es obligatorio",
-  MENSAJE_CELULAR_INVALIDO,
-  MENSAJE_TERMINOS_NO_ACEPTADOS,
-  "Falta la información de Google",
-];

@@ -1,8 +1,8 @@
-import { pool } from "../../../../configuracion/db";
-import { LogAuditoria } from "../../dominio/log-auditoria.entidad";
+import { pool } from "../../../../configuracion/db.js";
+import { LogAuditoria } from "../../dominio/log-auditoria.entidad.js";
 
-// cliente_id == id_usuario, porque clientes es tabla-per-type de usuarios.
-export const registrarEvento = async (
+// cliente_id == id_usuario
+export const registrarEventoAuditoria = async (
   cliente_id: number,
   evento: string
 ) => {

@@ -1,19 +1,19 @@
-// Archivo NUEVO — issue #20
+// Rutas
 import { Router } from "express";
 import {
   registrarUsuarioController,
-  verificarCuentaController,
+  activarCuentaController,
   reenviarCodigoController,
-  iniciarRegistroGoogleController,
-  registrarUsuarioGoogleController
-} from "../controladores/registrar-usuario.controlador";
+  verificarCuentaGoogleController,
+  registrarConGoogleController
+} from "../controladores/registrar-usuario.controlador.js";
 
 const router = Router();
 
 router.post("/registro", registrarUsuarioController);
-router.post("/verificar-cuenta", verificarCuentaController);
+router.post("/verificar-cuenta", activarCuentaController);
 router.post("/reenviar-codigo", reenviarCodigoController);
-router.post("/registro/google/verificar", iniciarRegistroGoogleController);
-router.post("/registro/google", registrarUsuarioGoogleController);
+router.post("/registro/google/verificar", verificarCuentaGoogleController);
+router.post("/registro/google", registrarConGoogleController);
 
 export default router;

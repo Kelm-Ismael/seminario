@@ -1,20 +1,16 @@
 // Archivo NUEVO — issue #20 (modificado en #21 para el envío real del mail)
-// Orquesta el Escenario 2 completo por canal EMAIL (WhatsApp y Google SSO
-// quedan fuera de este sprint: no están entre los issues #19-22).
-import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
-import { crearClienteDesdeRegistro } from "../../clientes/infraestructura/repositorios/cliente.repositorio";
-import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio";
-import { registrarEvento } from "../infraestructura/repositorios/log-auditoria.repositorio";
-import { hashPassword } from "../infraestructura/seguridad/contrasena.util";
-import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
-// NUEVO (issue #21) — envío real del mail de verificación
-import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio";
-import {
-  formatoCelularValido, fechaNacimientoValida, formatoPasswordValido,
-  MENSAJE_CELULAR_INVALIDO, MENSAJE_TERMINOS_NO_ACEPTADOS
-} from "../infraestructura/validacion/registro.validaciones";
-// CU-01, RN9 — constancia de aceptación de Términos y Política de Privacidad
-import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio";
+
+import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio.js";
+import { crearCliente } from "../infraestructura/repositorios/cliente.repositorio.js";
+import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio.js";
+import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.js";
+import { encriptarPassword } from "../infraestructura/seguridad/contrasena.util.js";
+import { generarCodigoVerificacion, calcularVencimientoToken } from "../infraestructura/seguridad/token.util.js";
+
+import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio.js"; // envío del mail de verificación
+import { validarCelular, validarFechaNacimiento, validarPassword } from "../infraestructura/validacion/registro.validaciones.js";
+
+import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio.js"; // constancia de aceptación de Términos y Política de Privacidad
 
 interface DatosRegistro {
   email: string;
@@ -36,9 +32,9 @@ export const registrarUsuarioCasoDeUso = async (datos: DatosRegistro) => {
   if (!password) {
     throw new Error("La contraseña es obligatoria");
   }
-  // Regla de negocio #2 (CU-01 Registrarse): mínimo 8 caracteres, con al
-  // menos una mayúscula, una minúscula y un número.
-  if (!formatoPasswordValido(password)) {
+  //mínimo 8 caracteres
+
+  if (!validarPassword(password)) {
     throw new Error("La contraseña debe tener al menos 8 caracteres, con al menos una mayúscula, una minúscula y un número");
   }
   if (!nombre || !nombre.trim()) {
@@ -50,18 +46,20 @@ export const registrarUsuarioCasoDeUso = async (datos: DatosRegistro) => {
   if (!fecha_nacimiento || !fecha_nacimiento.trim()) {
     throw new Error("La fecha de nacimiento es obligatoria");
   }
-  const validacionFecha = fechaNacimientoValida(fecha_nacimiento);
+  const validacionFecha = validarFechaNacimiento(fecha_nacimiento);
   if (!validacionFecha.valida) {
     throw new Error(validacionFecha.motivo);
   }
   if (!celular || !celular.trim()) {
     throw new Error("El celular es obligatorio");
   }
-  if (!formatoCelularValido(celular)) {
-    throw new Error(MENSAJE_CELULAR_INVALIDO);
+   if (!validarCelular(celular)) {
+    throw new Error("El celular debe empezar con + y el código de país, seguido del número (entre 8 y 15 dígitos, sin espacios ni guiones)");
   }
+
+  // casilla de Términos y Política es obligatoria
   if (acepta_terminos !== true) {
-    throw new Error(MENSAJE_TERMINOS_NO_ACEPTADOS);
+    throw new Error("Tenés que aceptar los Términos y Condiciones y la Política de Privacidad");
   }
 
   const usuarioExistente = await buscarUsuarioPorEmail(email);
@@ -69,15 +67,15 @@ export const registrarUsuarioCasoDeUso = async (datos: DatosRegistro) => {
     throw new Error("Ya existe una cuenta registrada con ese email");
   }
 
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await encriptarPassword(password);
 
-  // Canal email: la cuenta nace "pendiente" hasta que se verifique el token
+  // Cuenta "pendiente" hasta que se verifique el token
   const usuario = await crearUsuario(email, passwordHash, "pendiente");
   if (!usuario) {
     throw new Error("No se pudo crear el usuario");
   }
 
-  const cliente = await crearClienteDesdeRegistro(
+  const cliente = await crearCliente(
     usuario.id_usuario,
     nombre,
     apellido,
@@ -90,14 +88,14 @@ export const registrarUsuarioCasoDeUso = async (datos: DatosRegistro) => {
 
   await registrarAceptacionTerminos(usuario.id_usuario);
 
-  const tokenValidacion = generarTokenAleatorio();
-  const tokenExpira = calcularExpiracion24h();
+  const tokenValidacion = generarCodigoVerificacion();
+  const tokenExpira = calcularVencimientoToken();
   const token = await crearToken(usuario.id_usuario, tokenValidacion, tokenExpira);
 
-  // issue #21: envío real del email con el link de verificación
+  // envío real del email con el link de verificación
   await enviarCorreoVerificacion(email, tokenValidacion);
 
-  await registrarEvento(cliente.id_cliente, "registro_usuario");
+  await registrarEventoAuditoria(cliente.id_cliente, "registro_usuario");
 
   return { usuario, cliente, token };
 };

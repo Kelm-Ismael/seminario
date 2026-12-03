@@ -1,10 +1,6 @@
-// Archivo NUEVO — verifica el idToken que manda Google Identity Services
-// desde el frontend. Se usa el endpoint público "tokeninfo" de Google en
-// vez de agregar la dependencia google-auth-library: Google hace la
-// verificación de firma y expiración por nosotros, y acá solo se chequea
-// que el token sea para ESTA aplicación (audience) y que el email esté
-// verificado.
-import { GOOGLE_CLIENT_ID } from "../../../../configuracion/env";
+//verificacion el idToken que manda Google Identity Services
+
+import { GOOGLE_CLIENT_ID } from "../../../../configuracion/env.js";
 
 export interface PerfilGoogle {
   googleId: string;
@@ -25,7 +21,7 @@ interface TokenInfoGoogle {
   error_description?: string;
 }
 
-export const verificarIdTokenGoogle = async (idToken: string): Promise<PerfilGoogle> => {
+export const verificarTokenGoogle = async (idToken: string): Promise<PerfilGoogle> => {
   if (!idToken || typeof idToken !== "string") {
     throw new Error("Falta el token de Google");
   }

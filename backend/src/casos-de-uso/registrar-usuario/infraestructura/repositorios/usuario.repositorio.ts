@@ -1,7 +1,7 @@
-import { pool } from "../../../../configuracion/db";
-import { Usuario } from "../../dominio/usuario.entidad";
+import { pool } from "../../../../configuracion/db.js";
+import { Usuario } from "../../dominio/usuario.entidad.js";
 
-// Función async para crear un usuario (Escenario 2: Registrarse)
+// Función  para crear un usuario
 export const crearUsuario = async (
   email: string,
   passwordHash: string | null,
@@ -19,7 +19,7 @@ export const crearUsuario = async (
   return result.rows[0];
 };
 
-// Busca un usuario por email (para validar que no esté repetido, y para el login más adelante)
+// Busca un usuario por email (Que NO est repetido)
 export const buscarUsuarioPorEmail = async (email: string) => {
   const result = await pool.query<Usuario>(
     `SELECT * FROM usuarios WHERE email = $1`,
@@ -29,19 +29,16 @@ export const buscarUsuarioPorEmail = async (email: string) => {
   return result.rows[0];
 };
 
-// Actualiza el estado de la cuenta (pendiente -> activo, al verificar el token)
-export const actualizarEstadoCuenta = async (
-  id_usuario: number,
-  estadoCuenta: string
-) => {
+// Activa la cuenta (pendiente -> activo) cuando el código de verificación es correcto
+export const activarUsuario = async (id_usuario: number) => {
   const result = await pool.query<Usuario>(
     `
     UPDATE usuarios
-    SET estado_cuenta = $1
-    WHERE id_usuario = $2
+    SET estado_cuenta = 'activo'
+    WHERE id_usuario = $1
     RETURNING *
     `,
-    [estadoCuenta, id_usuario]
+    [id_usuario]
   );
 
   return result.rows[0];

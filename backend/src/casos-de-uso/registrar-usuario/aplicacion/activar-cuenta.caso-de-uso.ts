@@ -1,19 +1,18 @@
-// Archivo NUEVO — issue #20 (Escenario 3: Autenticar cuenta)
-// Actualizado: código de 6 dígitos + email (antes: token largo por link),
-// con límite de intentos fallidos por cuenta.
+// Activar cuenta de usuario con código de verificación
+
 import {
   buscarTokenActivoPorUsuario,
   marcarTokenUtilizado,
-  marcarTokenExpirado,
-  incrementarIntentosFallidos
-} from "../infraestructura/repositorios/token-verificacion.repositorio";
-import { buscarUsuarioPorEmail, actualizarEstadoCuenta } from "../infraestructura/repositorios/usuario.repositorio";
-import { registrarEvento } from "../infraestructura/repositorios/log-auditoria.repositorio";
+  invalidarToken,
+  registrarIntentoFallido
+} from "../infraestructura/repositorios/token-verificacion.repositorio.js";
+import { buscarUsuarioPorEmail, activarUsuario } from "../infraestructura/repositorios/usuario.repositorio.js";
+import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.js";
 
 // Máximo de intentos fallidos antes de invalidar el código (obliga a pedir uno nuevo)
 const MAX_INTENTOS_FALLIDOS = 5;
 
-export const validarTokenCasoDeUso = async (email: string, codigo: string) => {
+export const activarCuentaCasoDeUso = async (email: string, codigo: string) => {
   const usuario = await buscarUsuarioPorEmail(email);
   if (!usuario) {
     throw new Error("No existe una cuenta registrada con ese email");
@@ -26,16 +25,16 @@ export const validarTokenCasoDeUso = async (email: string, codigo: string) => {
 
   const yaExpiro = new Date(token.token_expira).getTime() < Date.now();
   if (yaExpiro) {
-    await marcarTokenExpirado(token.id_token);
+    await invalidarToken(token.id_token);
     throw new Error("El código expiró, tenés que pedir uno nuevo");
   }
 
   // Código incorrecto: cuenta el intento y, si se pasó del máximo, invalida el token
   if (token.token_validacion !== codigo) {
-    const tokenActualizado = await incrementarIntentosFallidos(token.id_token);
+    const tokenActualizado = await registrarIntentoFallido(token.id_token);
 
     if (tokenActualizado && tokenActualizado.intentos_fallidos >= MAX_INTENTOS_FALLIDOS) {
-      await marcarTokenExpirado(token.id_token);
+      await invalidarToken(token.id_token);
       throw new Error("Superaste el máximo de intentos, tenés que pedir un código nuevo");
     }
 
@@ -43,13 +42,13 @@ export const validarTokenCasoDeUso = async (email: string, codigo: string) => {
   }
 
   await marcarTokenUtilizado(token.id_token);
-  const usuarioActualizado = await actualizarEstadoCuenta(usuario.id_usuario, "activo");
+  const usuarioActualizado = await activarUsuario(usuario.id_usuario);
   if (!usuarioActualizado) {
     throw new Error("Error al actualizar el estado de la cuenta");
   }
 
   // cliente_id == usuario_id (tabla-per-type)
-  await registrarEvento(usuario.id_usuario, "cuenta_verificada");
+  await registrarEventoAuditoria(usuario.id_usuario, "cuenta_verificada");
 
   return usuarioActualizado;
 };
