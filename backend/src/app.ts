@@ -7,10 +7,10 @@ import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/r
 
 
 // Pendientes de migrar a casos de uso
-import turnoRoutes from "./compartido/turnos/interfaces/rutas/turno.rutas";
-import servicioRoutes from "./compartido/servicios/interfaces/rutas/servicio.rutas";
-import empleadoRoutes from "./compartido/empleados/interfaces/rutas/empleado.rutas";
-import clienteRoutes from "./compartido/clientes/interfaces/rutas/cliente.rutas";
+import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas";
+import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas";
+import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas";
+import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas";
 
 export const app: Application = express();
 

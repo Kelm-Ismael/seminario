@@ -2,9 +2,9 @@
 // Orquesta el Escenario 2 completo por canal EMAIL (WhatsApp y Google SSO
 // quedan fuera de este sprint: no están entre los issues #19-22).
 import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
-import { crearClienteDesdeRegistro } from "../../../compartido/clientes/infraestructura/repositorios/cliente.repositorio";
+import { crearClienteDesdeRegistro } from "../../clientes/infraestructura/repositorios/cliente.repositorio";
 import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio";
-import { registrarEvento } from "../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio";
+import { registrarEvento } from "../infraestructura/repositorios/log-auditoria.repositorio";
 import { hashPassword } from "../infraestructura/seguridad/contrasena.util";
 import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
 // NUEVO (issue #21) — envío real del mail de verificación

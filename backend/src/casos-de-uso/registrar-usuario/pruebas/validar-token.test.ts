@@ -13,11 +13,11 @@ import {
   incrementarIntentosFallidos
 } from "../infraestructura/repositorios/token-verificacion.repositorio";
 import { buscarUsuarioPorEmail, actualizarEstadoCuenta } from "../infraestructura/repositorios/usuario.repositorio";
-import { registrarEvento } from "../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio";
+import { registrarEvento } from "../infraestructura/repositorios/log-auditoria.repositorio";
 
 jest.mock("../infraestructura/repositorios/token-verificacion.repositorio");
 jest.mock("../infraestructura/repositorios/usuario.repositorio");
-jest.mock("../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio");
+jest.mock("../infraestructura/repositorios/log-auditoria.repositorio");
 
 const mockBuscarTokenActivoPorUsuario = buscarTokenActivoPorUsuario as jest.Mock;
 const mockMarcarTokenUtilizado = marcarTokenUtilizado as jest.Mock;

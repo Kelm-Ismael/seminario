@@ -6,7 +6,7 @@
 // "Iniciar sesión", que todavía no se implementa (sigue con el redirect
 // placeholder). No mezclar los dos.
 import { buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
-import { buscarClientePorGoogleId } from "../../../compartido/clientes/infraestructura/repositorios/cliente.repositorio";
+import { buscarClientePorGoogleId } from "../../clientes/infraestructura/repositorios/cliente.repositorio";
 import { verificarIdTokenGoogle, type PerfilGoogle } from "../infraestructura/seguridad/google-token.util";
 
 const MENSAJE_CUENTA_EXISTENTE = "Ya existe una cuenta registrada con ese email. Iniciá sesión en su lugar.";

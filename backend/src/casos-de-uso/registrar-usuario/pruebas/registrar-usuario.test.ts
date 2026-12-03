@@ -8,18 +8,18 @@
 import { registrarUsuarioCasoDeUso } from "../aplicacion/registrar-usuario.caso-de-uso";
 
 import { crearUsuario, buscarUsuarioPorEmail } from "../infraestructura/repositorios/usuario.repositorio";
-import { crearClienteDesdeRegistro } from "../../../compartido/clientes/infraestructura/repositorios/cliente.repositorio";
+import { crearClienteDesdeRegistro } from "../../clientes/infraestructura/repositorios/cliente.repositorio";
 import { crearToken } from "../infraestructura/repositorios/token-verificacion.repositorio";
-import { registrarEvento } from "../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio";
+import { registrarEvento } from "../infraestructura/repositorios/log-auditoria.repositorio";
 import { hashPassword } from "../infraestructura/seguridad/contrasena.util";
 import { generarTokenAleatorio, calcularExpiracion24h } from "../infraestructura/seguridad/token.util";
 import { enviarCorreoVerificacion } from "../infraestructura/email/correo-verificacion.servicio";
 import { registrarAceptacionTerminos } from "../infraestructura/repositorios/aceptacion-terminos.repositorio";
 
 jest.mock("../infraestructura/repositorios/usuario.repositorio");
-jest.mock("../../../compartido/clientes/infraestructura/repositorios/cliente.repositorio");
+jest.mock("../../clientes/infraestructura/repositorios/cliente.repositorio");
 jest.mock("../infraestructura/repositorios/token-verificacion.repositorio");
-jest.mock("../../../compartido/auditoria/infraestructura/repositorios/log-auditoria.repositorio");
+jest.mock("../infraestructura/repositorios/log-auditoria.repositorio");
 jest.mock("../infraestructura/seguridad/contrasena.util");
 jest.mock("../infraestructura/seguridad/token.util");
 jest.mock("../infraestructura/email/correo-verificacion.servicio");
