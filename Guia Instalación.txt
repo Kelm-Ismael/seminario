@@ -1,0 +1,119 @@
+npx tsc --noEmit para verificar que no haya errores en el log.
+npm test para hacer test de backend con framework jest
+-----------------------------------------------------------
+para test de email
+    reenviar #1
+curl -i -X POST http://localhost:3000/reenviar-codigo -H "Content-Type: application/json" -d '{"email":"el-email-que-quieras@gmail.com"}'
+
+    verificar cuenta
+curl -i -X POST http://localhost:3000/verificar-cuenta -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","codigo":"EL_CODIGO_QUE_TE_LLEGO"}'
+
+    registro
+curl -i -X POST http://localhost:3000/registro -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","password":"123456","nombre":"Test","apellido":"Prueba","fecha_nacimiento":"2000-01-01","celular":"+543794000000"}'
+-----------------------------------------------------------
+sql para Limpiar datos en las tablas DB bksoft
+
+TRUNCATE TABLE log_auditoria, tokens_verificacion, clientes, usuarios RESTART IDENTITY CASCADE;
+---------------------------------------------------------
+para ingresar en index y demas 
+http://localhost:3000/index.html
+
+http://localhost:3000/pages/registro.htm   ----> Registrar cuenta
+
+http://localhost:3000/pages/confirmar-cuenta.html    ---> para confirmar cuenta
+
+clinetes y usuarios relacionados sql 
+(-- Cada usuario con su cliente correspondiente (deberían coincidir los id)
+SELECT
+    u.id_usuario,
+    u.email,
+    u.estado_cuenta,
+    c.id_cliente,
+    c.nombre,
+    c.apellido
+FROM usuarios u
+JOIN clientes c ON c.id_cliente = u.id_usuario
+ORDER BY u.id_usuario;
+
+-- Usuarios que NO tienen fila en clientes (no debería haber ninguno,
+-- porque el registro crea ambas filas juntas)
+SELECT u.id_usuario, u.email, u.estado_cuenta
+FROM usuarios u
+LEFT JOIN clientes c ON c.id_cliente = u.id_usuario
+WHERE c.id_cliente IS NULL;)
+
+clientes sso_google
+(SELECT u.id_usuario, u.email, u.estado_cuenta, c.id_google_sso
+FROM usuarios u
+JOIN clientes c ON c.id_cliente = u.id_usuario
+WHERE c.id_google_sso IS NOT NULL;)
+
+
+================================================================
+1. BACKEND
+================================================================
+cd backend
+
+# Inicializa el proyecto Node (crea package.json)
+npm init -y
+
+# --- Dependencias de PRODUCCIÓN (necesarias para que la app corra) ---
+npm install express cors pg dotenv
+
+#    express    -> framework HTTP para armar los endpoints (POST /registro, etc.)
+#    cors       -> habilita que el frontend (otro origen/puerto) le pegue a esta API
+#    pg         -> driver nativo de PostgreSQL para Node.js
+#    dotenv     -> carga las variables del archivo .env (DATABASE_URL, etc.)
+
+# --- Dependencias de DESARROLLO (solo se usan mientras programás) ---
+npm install -D typescript tsx @types/express @types/cors @types/node @types/pg
+npm install bcryptjs
+npm install nodemailer && npm install --save-dev @types/nodemailer
+npm install --save-dev jest ts-jest @types/jest     --> (framework)
+
+
+#    typescript     -> compilador/tipado de TS
+#    tsx            -> ejecuta .ts directo en dev con recarga automática
+#    @types/express -> tipos de TS para Express
+#    @types/cors    -> tipos de TS para cors
+#    @types/node    -> tipos de TS para las APIs nativas de Node (fs, crypto, etc.)
+#    @types/pg      -> tipos de TS para el driver de PostgreSQL
+#    npm install --save-dev @types/bcryptjs
+#   npm install nodemailer && npm install --save-dev @types/nodemailer
+
+
+# Genera tsconfig.json (configuración del compilador TS)
+npx tsc --init
+
+# ================================================================
+# 2. FRONTEND
+# ================================================================
+cd ../front
+
+# Servidor local para levantar el HTML/CSS/JS estático mientras desarrollás
+# (alternativa: extensión "Live Server" de VS Code, hace lo mismo sin instalar nada global)
+npm install -g live-server
+
+---------------------------------------------
+hacer una copia antes de borrar los registros
+----------------------------------------------
+BEGIN;
+TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
+RESTART IDENTITY CASCADE;
+-- revisá que todo esté bien, y después:
+ROLLBACK;   -- deshace el borrado
+-- o
+COMMIT;     -- lo confirma, ya sin vuelta atrás
+--------------------------------
+
+TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
+RESTART IDENTITY CASCADE;
+
+SELECT * FROM clientes;
+SELECT * FROM usuarios;
+SELECT * FROM tokens_verificacion;
+SELECT * FROM log_auditoria;
+SELECT * FROM aceptaciones_terminos;
+
+ver errores con npx
+npx tsc --noEmit && echo "SIN ERRORES DE COMPILACION"

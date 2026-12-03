@@ -3,7 +3,7 @@ import express, { type Application } from "express";
 import cors from "cors";
 
 // Casos de uso
-import registrarUsuarioRutas from "./casos-de-uso/registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
+import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 
 
 // Pendientes de migrar a casos de uso

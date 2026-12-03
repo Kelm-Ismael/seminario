@@ -1,16 +1,13 @@
-const CACHE_NAME = "david-martinez-v21";
+const CACHE_NAME = "david-martinez-v22";
 
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
-  "/css/style.css",
-  "/js/carrusel.js",
-  "/js/menu.js",
-  "/assets/logo/logo.png",
-  "/pages/turnos.html",
-  "/pages/servicios.html",
-  "/pages/clientes.html",
-  "/css/turno.css"
+  "/inicio/css/style.css",
+  "/inicio/js/carrusel.js",
+  "/inicio/js/menu.js",
+  "/compartido/img/logo.png",
+  "/casos-de-uso/panel-cliente/css/turno.css"
 ];
 
 // ==========================================================
