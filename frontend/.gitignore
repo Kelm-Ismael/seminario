@@ -1,15 +1,19 @@
 # Dependencias
 node_modules/
 
-# Variables de entorno (MUY IMPORTANTE)
+# Variables de entorno
 .env
+.env.local
+.env.*.local
 
 # Logs
 *.log
+npm-debug.log*
 
-# Build (por si luego compilas TS)
+# Build 
 dist/
 build/
+*.tsbuildinfo
 
 # Archivos temporales
 tmp/
@@ -21,7 +25,19 @@ coverage/
 
 # IDE
 .vscode/
+.idea/
 
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Uploads / archivos generados en runtime (fotos de perfil, etc.)
+uploads/
+
+# Prisma con SQLite en dev
+*.sqlite
+*.sqlite3
+
+# Certificados / claves locales JWT con .pem
+*.pem
+*.key
