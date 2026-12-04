@@ -18,7 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 // Front estático (solo se usa en local; en producción el front está en Vercel)
-const FRONTEND_DIR = path.resolve(process.cwd(), "..", "Frontend", "dist");
+const FRONTEND_DIR = path.resolve(process.cwd(), "..", "frontend");
 app.use(express.static(FRONTEND_DIR));
 
 // Rutas de la API
