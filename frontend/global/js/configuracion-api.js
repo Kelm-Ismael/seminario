@@ -22,7 +22,7 @@ export const API_REGISTRO_GOOGLE           = `${API_BASE}/registro/google`;
 
 // Client ID de OAuth 2.0 (Google Cloud Console). Debe ser el mismo valor
 // que la variable GOOGLE_CLIENT_ID del backend.
-//export const GOOGLE_CLIENT_ID="27447655907-70iq8bc8382fc5tnctjh7n04mdnnr37l.apps.googleusercontent.com"
-export const GOOGLE_CLIENT_ID="562581695923-mhrne6rbf3bkja43rks7a61qv5jp7985.apps.googleusercontent.com"
+export const GOOGLE_CLIENT_ID="27447655907-70iq8bc8382fc5tnctjh7n04mdnnr37l.apps.googleusercontent.com"
+//export const GOOGLE_CLIENT_ID="562581695923-mhrne6rbf3bkja43rks7a61qv5jp7985.apps.googleusercontent.com"
 
 

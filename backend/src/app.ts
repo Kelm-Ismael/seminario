@@ -22,7 +22,7 @@ const FRONTEND_DIR = path.resolve(process.cwd(), "..", "Frontend", "dist");
 app.use(express.static(FRONTEND_DIR));
 
 // Rutas de la API
-app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/googlecla
+app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
 app.use("/turnos", turnoRoutes);         // /turnos
 app.use("/servicios", servicioRoutes);   // /servicios
 app.use("/empleados", empleadoRoutes);   // /empleados
