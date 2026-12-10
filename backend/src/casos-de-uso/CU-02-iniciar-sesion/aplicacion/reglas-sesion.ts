@@ -1,7 +1,7 @@
 // Partes comunes al login con email y al login con Google:
 // RN1 (estado de la cuenta) y la creación de la sesión.
 import { ErrorInicioSesion } from "../dominio/error-inicio-sesion.ts";
-import type { Usuario } from "../dominio/cliente.entidad.ts";
+import type { Usuario } from "../dominio/usuario.entidad.ts";
 import type { Cliente } from "../dominio/cliente.entidad.ts";
 import type { Sesion } from "../dominio/sesion.entidad.ts";
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";

@@ -105,6 +105,13 @@ ROLLBACK;   -- deshace el borrado
 -- o
 COMMIT;     -- lo confirma, ya sin vuelta atrás
 --------------------------------
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+1. Generá la clave en tu terminal, desde cualquier carpeta:
+
+bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+
+Te devuelve un texto largo, de unos 96 caracteres. Copialo y no lo compartas: con él se firman las sesiones.
 
 TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
 RESTART IDENTITY CASCADE;
