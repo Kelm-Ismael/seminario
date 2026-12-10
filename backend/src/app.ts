@@ -1,9 +1,46 @@
+// import path from "node:path";
+// import express, { type Application } from "express";
+// import cors from "cors";
+
+// // Casos de uso
+// import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
+
+
+// // Pendientes de migrar a casos de uso
+// import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
+// import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
+// import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas.ts";
+// import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas.ts";
+
+// export const app: Application = express();
+
+// app.use(cors());
+// app.use(express.json());
+
+// // Front estático (solo se usa en local; en producción el front está en Vercel)
+// const FRONTEND_DIR = path.resolve(process.cwd(), "..", "frontend");
+// app.use(express.static(FRONTEND_DIR));
+
+// // Rutas de la API
+// app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
+// app.use("/turnos", turnoRoutes);         // /turnos
+// app.use("/servicios", servicioRoutes);   // /servicios
+// app.use("/empleados", empleadoRoutes);   // /empleados
+// app.use("/cliente", clienteRoutes);      // /cliente/clientes
+
+// app.get("/health", (_req, res) => {
+//   res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
+// });
+
+// export default app;
+
 import path from "node:path";
 import express, { type Application } from "express";
 import cors from "cors";
 
 // Casos de uso
 import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
+import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
 
 
 // Pendientes de migrar a casos de uso
@@ -23,6 +60,7 @@ app.use(express.static(FRONTEND_DIR));
 
 // Rutas de la API
 app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
+app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
 app.use("/turnos", turnoRoutes);         // /turnos
 app.use("/servicios", servicioRoutes);   // /servicios
 app.use("/empleados", empleadoRoutes);   // /empleados

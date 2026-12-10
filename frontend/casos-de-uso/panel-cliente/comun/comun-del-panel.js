@@ -1,4 +1,28 @@
 // casos-de-uso/panel-cliente/comun-del-panel.js
+
+// ----- CU-02: el panel del cliente exige una sesión iniciada -----
+// Se revisa antes que nada para que no se vea el panel sin estar logueado.
+// La clave "sesionCliente" es la misma que usa global/js/sesion.js.
+(function () {
+    const LOGIN = new URL("../../cu02-iniciar-sesion/login/login.html", document.currentScript.src);
+    try {
+        const sesion = JSON.parse(localStorage.getItem("sesionCliente"));
+        if (!sesion?.token || new Date(sesion.expira_en) <= new Date()) throw new Error("sin sesión");
+    } catch {
+        localStorage.removeItem("sesionCliente");
+        window.location.replace(LOGIN);
+        return;
+    }
+
+    // "Cerrar sesión": borra la sesión y vuelve al inicio
+    document.addEventListener("click", (e) => {
+        const boton = e.target.closest(".btn-logout");
+        if (!boton) return;
+        e.preventDefault();
+        localStorage.removeItem("sesionCliente");
+        window.location.href = boton.getAttribute("href") || "/index.html";
+    });
+})();
 // Mantiene el sidebar y el topbar fijos: al navegar entre secciones,
 // hace fetch de la página destino y reemplaza solo el contenido
 // dentro de .panel-content, sin recargar el resto del layout.

@@ -2,8 +2,12 @@
     const { getDatos } = await import("../../../global/js/peticiones-api.js");
     const { API_TURNOS, API_SERVICIOS, API_EMPLEADOS, API_CLIENTES } = await import("../../../global/js/configuracion-api.js");
 
-    // TODO: reemplazar por el id real cuando exista login de cliente
-    const CLIENTE_ID = 1;
+    const { obtenerSesion } = await import("../../../global/js/sesion.js");
+
+    // CU-02: el cliente logueado (comun-del-panel.js ya redirige al login si no hay sesión)
+    const sesion = obtenerSesion();
+    if (!sesion) return;
+    const CLIENTE_ID = sesion.cliente.id_cliente;
 
     const el = {
         saludoTitulo: document.getElementById("saludoTitulo"),
@@ -16,6 +20,9 @@
     // Si esta página no está montada (por ej. otra sección la reemplazó
     // justo cuando este script llegó a ejecutarse), no seguimos.
     if (!el.saludoTitulo) return;
+
+    // El nombre sale de la sesión: se muestra enseguida, aunque falle lo demás
+    pintarSaludo(null);
 
     try {
         const [turnos, servicios, empleados, clientes] = await Promise.all([
@@ -41,7 +48,7 @@
     }
 
     function pintarSaludo(cliente) {
-        const nombre = cliente ? cliente.nombre : "Cliente";
+        const nombre = sesion.cliente.nombre || (cliente ? cliente.nombre : "Cliente");
         el.saludoTitulo.textContent = `Hola, ${nombre} 👋`;
         el.nombreUsuario.textContent = nombre;
         el.avatarIniciales.textContent = iniciales(nombre);

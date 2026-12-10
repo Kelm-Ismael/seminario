@@ -16,6 +16,11 @@ export const API_REGISTRO         = `${API_BASE}/registro`;
 export const API_VERIFICAR_CUENTA = `${API_BASE}/verificar-cuenta`;
 export const API_REENVIAR_CODIGO  = `${API_BASE}/reenviar-codigo`;
 
+// Inicio de sesión (CU-02)
+export const API_LOGIN        = `${API_BASE}/login`;
+export const API_LOGIN_GOOGLE = `${API_BASE}/login/google`;
+export const API_SESION       = `${API_BASE}/sesion`;
+
 // Registro con Google
 export const API_REGISTRO_GOOGLE_VERIFICAR = `${API_BASE}/registro/google/verificar`;
 export const API_REGISTRO_GOOGLE           = `${API_BASE}/registro/google`;

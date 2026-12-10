@@ -37,3 +37,30 @@
     height: 1px;
     background: var(--border);
 }
+
+
+/* ----------------------------------------------------------
+   Botón de Google Identity Services (mismo estilo que registro)
+---------------------------------------------------------- */
+.google-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+}
+
+.google-btn-container:empty {
+    display: none;
+}
+
+.google-btn-container > div,
+.google-btn-container iframe {
+    max-width: 100%;
+}
+
+/* Link dentro del mensaje de error (ej.: "Registrate", "Verificar cuenta") */
+.mensaje a {
+    color: inherit;
+    font-weight: 700;
+}

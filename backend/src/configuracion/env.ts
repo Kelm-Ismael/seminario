@@ -14,6 +14,10 @@ export const puerto_db = process.env.puerto_db || "5432"; //puerto de PostgresSQ
 
 // Variables de entorno para Google SSO
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+// CU-02 Iniciar sesión: clave para firmar el token de sesión y su duración en horas
+export const SESION_SECRETO = process.env.SESION_SECRETO || '';
+export const SESION_HORAS = Number(process.env.SESION_HORAS) || 8;
+
 // Twilio / WhatsApp
 export const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID ?? "";
 export const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN ?? "";
