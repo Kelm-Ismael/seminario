@@ -1,0 +1,1772 @@
+diff --git a/backend/src/app.ts b/backend/src/app.ts
+index cf4066c..be9c2d1 100644
+--- a/backend/src/app.ts
++++ b/backend/src/app.ts
+@@ -42,6 +42,7 @@ import cors from "cors";
+ import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
+ import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
+ import cuentaClienteRutas from "./casos-de-uso/CU-03-cuenta-cliente/interfaces/rutas/cuenta-cliente.rutas.ts";
++import turnosClienteRutas from "./casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
+ // Pendientes de migrar a casos de uso
+ import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
+ import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
+@@ -61,6 +62,7 @@ app.use(express.static(FRONTEND_DIR));
+ app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
+ app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
+ app.use(cuentaClienteRutas);            // /cuenta/perfil, /cuenta/contrasena, /cuenta/foto
++app.use(turnosClienteRutas);            // /mis-turnos, /mis-turnos/disponibilidad (cliente logueado)
+ app.use("/turnos", turnoRoutes);         // /turnos
+ app.use("/servicios", servicioRoutes);   // /servicios
+ app.use("/empleados", empleadoRoutes);   // /empleados
+diff --git a/backend/src/casos-de-uso/turnos-cliente/aplicacion/consultar-disponibilidad.ts b/backend/src/casos-de-uso/turnos-cliente/aplicacion/consultar-disponibilidad.ts
+new file mode 100644
+index 0000000..96c07f0
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/aplicacion/consultar-disponibilidad.ts
+@@ -0,0 +1,83 @@
++// Horarios libres de un profesional en un día, para un servicio.
++// Se arman turnos cada 60 minutos dentro de las franjas de atención del
++// profesional (horarios_empleados), sin pisar turnos que ya tiene (teniendo en
++// cuenta la duración de cada servicio) y sin horarios ya pasados.
++import { ErrorTurno } from "../dominio/error-turno.ts";
++import {
++  buscarEmpleadoActivo,
++  buscarFranjasDelDia,
++  buscarOcupadosDelEmpleado,
++  buscarServicioActivo
++} from "../infraestructura/repositorios/turno-cliente.repositorio.ts";
++import {
++  aHora,
++  aMinutos,
++  DIAS_MAXIMOS_ANTICIPACION,
++  diaDeLaSemana,
++  esFechaValida,
++  esIdValido,
++  instanteArgentina
++} from "../infraestructura/validacion/turno.validaciones.ts";
++
++const INTERVALO_MINUTOS = 60;
++
++// Si un profesional todavía no tiene horarios cargados se usa el horario del local:
++// lunes a sábado de 09:00 a 13:00 y de 16:00 a 20:00 (igual que los datos de prueba).
++const FRANJAS_POR_DEFECTO = [
++  { hora_inicio: "09:00", hora_fin: "13:00" },
++  { hora_inicio: "16:00", hora_fin: "20:00" }
++];
++
++const seSuperponen = (inicioA: number, finA: number, inicioB: number, finB: number) =>
++  inicioA < finB && inicioB < finA;
++
++interface Consulta {
++  empleado_id: unknown;
++  servicio_id: unknown;
++  fecha: unknown;
++}
++
++export const consultarDisponibilidadCasoDeUso = async ({ empleado_id, servicio_id, fecha }: Consulta) => {
++  const idEmpleado = Number(empleado_id);
++  const idServicio = Number(servicio_id);
++
++  if (!esIdValido(idEmpleado) || !esIdValido(idServicio) || !esFechaValida(fecha)) {
++    throw new ErrorTurno("DATOS_INVALIDOS", 400, "Faltan datos para consultar los horarios");
++  }
++
++  const [servicio, empleado] = await Promise.all([
++    buscarServicioActivo(idServicio),
++    buscarEmpleadoActivo(idEmpleado)
++  ]);
++  if (!servicio) throw new ErrorTurno("SERVICIO_NO_DISPONIBLE", 404, "El servicio elegido no está disponible");
++  if (!empleado) throw new ErrorTurno("PROFESIONAL_NO_DISPONIBLE", 404, "El profesional elegido no está disponible");
++
++  const ahora = Date.now();
++  const limite = ahora + DIAS_MAXIMOS_ANTICIPACION * 24 * 60 * 60 * 1000;
++  if (instanteArgentina(fecha, "23:59").getTime() < ahora || instanteArgentina(fecha, "00:00").getTime() > limite) {
++    return { fecha, horarios: [] as string[], duracion: servicio.duracion };
++  }
++
++  const dia = diaDeLaSemana(fecha);
++  const { franjas, tieneHorarios } = await buscarFranjasDelDia(idEmpleado, dia);
++  const franjasDelDia = tieneHorarios ? franjas : dia === 0 ? [] : FRANJAS_POR_DEFECTO;
++
++  const ocupados = (await buscarOcupadosDelEmpleado(idEmpleado, fecha)).map((t) => {
++    const inicio = aMinutos(t.inicio);
++    return { inicio, fin: inicio + t.duracion };
++  });
++
++  const horarios: string[] = [];
++  for (const franja of franjasDelDia) {
++    const finFranja = aMinutos(franja.hora_fin);
++    for (let inicio = aMinutos(franja.hora_inicio); inicio + servicio.duracion <= finFranja; inicio += INTERVALO_MINUTOS) {
++      const fin = inicio + servicio.duracion;
++      const hora = aHora(inicio);
++      const yaPaso = instanteArgentina(fecha, hora).getTime() <= ahora;
++      const ocupado = ocupados.some((o) => seSuperponen(inicio, fin, o.inicio, o.fin));
++      if (!yaPaso && !ocupado) horarios.push(hora);
++    }
++  }
++
++  return { fecha, horarios, duracion: servicio.duracion };
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/aplicacion/listar-mis-turnos.ts b/backend/src/casos-de-uso/turnos-cliente/aplicacion/listar-mis-turnos.ts
+new file mode 100644
+index 0000000..b59391c
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/aplicacion/listar-mis-turnos.ts
+@@ -0,0 +1,3 @@
++import { listarTurnosDelCliente } from "../infraestructura/repositorios/turno-cliente.repositorio.ts";
++
++export const listarMisTurnosCasoDeUso = async (id_cliente: number) => listarTurnosDelCliente(id_cliente);
+diff --git a/backend/src/casos-de-uso/turnos-cliente/aplicacion/reservar-turno.ts b/backend/src/casos-de-uso/turnos-cliente/aplicacion/reservar-turno.ts
+new file mode 100644
+index 0000000..779c67b
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/aplicacion/reservar-turno.ts
+@@ -0,0 +1,71 @@
++// Reserva de turno por el cliente logueado.
++// El cliente sale del token de sesión (no del body), así nadie puede reservar a nombre de otro.
++import { ErrorTurno } from "../dominio/error-turno.ts";
++import {
++  buscarOcupadosDelCliente,
++  insertarTurno,
++  obtenerDetalleParaNotificar,
++  registrarEventoAuditoria
++} from "../infraestructura/repositorios/turno-cliente.repositorio.ts";
++import { aMinutos, esHoraValida, instanteArgentina } from "../infraestructura/validacion/turno.validaciones.ts";
++import { consultarDisponibilidadCasoDeUso } from "./consultar-disponibilidad.ts";
++
++// Estado con el que nace el turno reservado por el cliente
++const ESTADO_INICIAL = "pendiente";
++
++interface DatosReserva {
++  empleado_id: unknown;
++  servicio_id: unknown;
++  fecha: unknown;   // "2026-12-17"
++  hora: unknown;    // "16:00"
++}
++
++export const reservarTurnoCasoDeUso = async (id_cliente: number, datos: DatosReserva) => {
++  if (!esHoraValida(datos.hora)) {
++    throw new ErrorTurno("DATOS_INVALIDOS", 400, "Elegí un horario válido");
++  }
++
++  // Valida servicio, profesional y fecha, y calcula los horarios libres reales
++  const { fecha, horarios, duracion } = await consultarDisponibilidadCasoDeUso(datos);
++  const hora = datos.hora;
++  const instante = instanteArgentina(fecha, hora);
++
++  if (instante.getTime() <= Date.now()) {
++    throw new ErrorTurno("FECHA_PASADA", 400, "Ese horario ya pasó. Elegí otro.");
++  }
++  if (!horarios.includes(hora)) {
++    throw new ErrorTurno("HORARIO_NO_DISPONIBLE", 409, "Ese horario ya no está disponible. Elegí otro.");
++  }
++
++  // El cliente no puede tener dos turnos que se pisen
++  const propios = await buscarOcupadosDelCliente(id_cliente, fecha);
++  const inicio = aMinutos(hora);
++  const choca = propios.some((p) => {
++    const inicioPropio = aMinutos(p.inicio);
++    return inicio < inicioPropio + p.duracion && inicioPropio < inicio + duracion;
++  });
++  if (choca) {
++    throw new ErrorTurno("CLIENTE_OCUPADO", 409, "Ya tenés otro turno reservado en ese horario.");
++  }
++
++  let id_turno: number;
++  try {
++    id_turno = await insertarTurno(
++      id_cliente,
++      Number(datos.empleado_id),
++      Number(datos.servicio_id),
++      instante,
++      ESTADO_INICIAL
++    );
++  } catch (error: any) {
++    // Índice único uq_turnos_empleado_fecha: otro cliente lo reservó en el mismo instante
++    if (error?.code === "23505") {
++      throw new ErrorTurno("HORARIO_NO_DISPONIBLE", 409, "Ese horario ya no está disponible. Elegí otro.");
++    }
++    throw error;
++  }
++
++  await registrarEventoAuditoria(id_cliente, "reserva_turno");
++  const detalle = await obtenerDetalleParaNotificar(id_turno);
++  return detalle!;
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/dominio/error-turno.ts b/backend/src/casos-de-uso/turnos-cliente/dominio/error-turno.ts
+new file mode 100644
+index 0000000..9d9f412
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/dominio/error-turno.ts
+@@ -0,0 +1,19 @@
++// Error del módulo turnos-cliente: trae el código HTTP y un código corto para el front
++export type CodigoErrorTurno =
++  | "DATOS_INVALIDOS"
++  | "SERVICIO_NO_DISPONIBLE"
++  | "PROFESIONAL_NO_DISPONIBLE"
++  | "FECHA_PASADA"
++  | "HORARIO_NO_DISPONIBLE"
++  | "CLIENTE_OCUPADO";
++
++export class ErrorTurno extends Error {
++  constructor(
++    public readonly codigo: CodigoErrorTurno,
++    public readonly estadoHttp: number,
++    mensaje: string
++  ) {
++    super(mensaje);
++    this.name = "ErrorTurno";
++  }
++}
+diff --git a/backend/src/casos-de-uso/turnos-cliente/dominio/turno-cliente.entidad.ts b/backend/src/casos-de-uso/turnos-cliente/dominio/turno-cliente.entidad.ts
+new file mode 100644
+index 0000000..d126ebe
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/dominio/turno-cliente.entidad.ts
+@@ -0,0 +1,28 @@
++// Turno tal como lo ve el cliente en "Mis turnos"
++export type EstadoTurno = "pendiente" | "confirmado" | "cancelado" | "finalizado";
++
++export interface TurnoCliente {
++  id_turnos: number;
++  fecha: string;               // ISO con zona horaria
++  estado: EstadoTurno;
++  servicio_id: number;
++  servicio_nombre: string;
++  precio: string;              // NUMERIC llega como texto desde pg
++  duracion: number;            // minutos
++  empleado_id: number;
++  empleado_nombre: string;
++}
++
++// Datos completos para armar el email y el WhatsApp de confirmación
++export interface DetalleTurnoNotificacion extends TurnoCliente {
++  cliente_nombre: string;
++  cliente_apellido: string;
++  cliente_email: string | null;
++  cliente_celular: string | null;
++}
++
++// Franja de atención de un empleado (tabla horarios_empleados)
++export interface FranjaHoraria {
++  hora_inicio: string;         // "09:00:00"
++  hora_fin: string;            // "13:00:00"
++}
+diff --git a/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/aviso-turno.servicio.ts b/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/aviso-turno.servicio.ts
+new file mode 100644
+index 0000000..b35e2c6
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/aviso-turno.servicio.ts
+@@ -0,0 +1,87 @@
++// Aviso de turno reservado: email + WhatsApp.
++// Se llama DESPUÉS de responder al front: si falla un envío, el turno igual queda
++// reservado (solo se informa en consola / logs de Render).
++import type { DetalleTurnoNotificacion } from "../../dominio/turno-cliente.entidad.ts";
++import { ZONA_NOMBRE } from "../validacion/turno.validaciones.ts";
++import { enviarCorreo } from "./correo.servicio.ts";
++// Se reutiliza el cliente de Twilio que ya existe en el módulo de turnos
++import { enviarWhatsApp } from "../../../turnos/infraestructura/whatsapp/whatsapp.servicio.ts";
++
++const NEGOCIO = "David Martinez Estilista";
++const DIRECCION = "López y Planes 3072, Posadas";
++
++const escapar = (texto: string) =>
++  texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
++
++const formatear = (fecha: string | Date) => {
++  const f = new Date(fecha);
++  const dia = f.toLocaleDateString("es-AR", { timeZone: ZONA_NOMBRE, weekday: "long", day: "numeric", month: "long" });
++  const hora = f.toLocaleTimeString("es-AR", { timeZone: ZONA_NOMBRE, hour: "2-digit", minute: "2-digit", hour12: false });
++  return { dia: dia.charAt(0).toUpperCase() + dia.slice(1), hora };
++};
++
++const formatoPrecio = (precio: string) => `$${Math.round(Number(precio)).toLocaleString("es-AR")}`;
++
++export const htmlCorreo = (t: DetalleTurnoNotificacion) => {
++  const { dia, hora } = formatear(t.fecha);
++  const fila = (etiqueta: string, valor: string) => `
++    <tr>
++      <td style="padding:8px 0;color:#777;">${etiqueta}</td>
++      <td style="padding:8px 0;text-align:right;font-weight:bold;color:#1e2a27;">${escapar(valor)}</td>
++    </tr>`;
++
++  return `
++  <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#1e2a27;">
++    <h2 style="color:#b88a2a;margin-bottom:4px;">¡Tu turno está reservado!</h2>
++    <p>Hola ${escapar(t.cliente_nombre)}, estos son los datos de tu turno:</p>
++    <table style="width:100%;border-collapse:collapse;border-top:1px solid #e3d8c3;border-bottom:1px solid #e3d8c3;">
++      ${fila("Servicio", t.servicio_nombre)}
++      ${fila("Profesional", t.empleado_nombre)}
++      ${fila("Fecha", dia)}
++      ${fila("Hora", `${hora} hs`)}
++      ${fila("Duración", `${t.duracion} min`)}
++      ${fila("Precio", formatoPrecio(t.precio))}
++    </table>
++    <p style="margin-top:16px;">📍 ${escapar(DIRECCION)}</p>
++    <p style="color:#777;font-size:13px;">Podés ver tus turnos en tu panel, en la sección <strong>Mis turnos</strong>.
++      Si no podés venir, avisanos con tiempo (hasta 3 horas antes).</p>
++    <p style="color:#777;font-size:13px;">${escapar(NEGOCIO)}</p>
++  </div>`;
++};
++
++export const textoWhatsApp = (t: DetalleTurnoNotificacion) => {
++  const { dia, hora } = formatear(t.fecha);
++  return [
++    `¡Hola ${t.cliente_nombre}! ✂️ Tu turno quedó reservado.`,
++    ``,
++    `• Servicio: ${t.servicio_nombre}`,
++    `• Profesional: ${t.empleado_nombre}`,
++    `• Fecha: ${dia}`,
++    `• Hora: ${hora} hs`,
++    `• Precio: ${formatoPrecio(t.precio)}`,
++    ``,
++    `📍 ${DIRECCION}`,
++    `Si no podés venir, avisanos con tiempo. ¡Te esperamos! 💈`
++  ].join("\n");
++};
++
++export const avisarTurnoReservado = async (turno: DetalleTurnoNotificacion) => {
++  const envios: Promise<unknown>[] = [];
++
++  if (turno.cliente_email) {
++    envios.push(
++      enviarCorreo(turno.cliente_email, `Turno reservado - ${NEGOCIO}`, htmlCorreo(turno))
++        .then((enviado) => {
++          if (enviado) console.log(`🟢 Email de turno ${turno.id_turnos} enviado a ${turno.cliente_email}`);
++        })
++        .catch((error) => console.error(`🔴 No se pudo enviar el email del turno ${turno.id_turnos}:`, error))
++    );
++  }
++
++  if (turno.cliente_celular) {
++    // enviarWhatsApp ya captura sus propios errores
++    envios.push(enviarWhatsApp(turno.cliente_celular, textoWhatsApp(turno)));
++  }
++
++  await Promise.all(envios);
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/correo.servicio.ts b/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/correo.servicio.ts
+new file mode 100644
+index 0000000..fce68b5
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/infraestructura/notificaciones/correo.servicio.ts
+@@ -0,0 +1,47 @@
++// Envío de emails (mismo mecanismo que el CU-01):
++// si existe BREVO_API_KEY se usa la API HTTPS de Brevo (Render gratis bloquea SMTP);
++// si no, Gmail por SMTP con EMAIL_USER / EMAIL_PASS.
++import nodemailer from "nodemailer";
++
++let transporteGmail: ReturnType<typeof nodemailer.createTransport> | null = null;
++
++// Devuelve true si se envió y false si el email no está configurado
++export const enviarCorreo = async (destinatario: string, asunto: string, html: string): Promise<boolean> => {
++  const claveBrevo = process.env.BREVO_API_KEY;
++
++  if (claveBrevo) {
++    const respuesta = await fetch("https://api.brevo.com/v3/smtp/email", {
++      method: "POST",
++      headers: {
++        "api-key": claveBrevo,
++        "content-type": "application/json",
++        accept: "application/json"
++      },
++      body: JSON.stringify({
++        sender: { name: "David Martinez Estilista", email: process.env.EMAIL_USER },
++        to: [{ email: destinatario }],
++        subject: asunto,
++        htmlContent: html
++      }),
++      signal: AbortSignal.timeout(15000)
++    });
++
++    if (!respuesta.ok) {
++      throw new Error(`Brevo respondió ${respuesta.status}: ${await respuesta.text()}`);
++    }
++    return true;
++  }
++
++  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
++    console.warn("⚠️ Email no configurado (falta BREVO_API_KEY o EMAIL_USER/EMAIL_PASS):", asunto);
++    return false;
++  }
++
++  transporteGmail ??= nodemailer.createTransport({
++    service: "gmail",
++    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
++  });
++
++  await transporteGmail.sendMail({ from: process.env.EMAIL_USER, to: destinatario, subject: asunto, html });
++  return true;
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/infraestructura/repositorios/turno-cliente.repositorio.ts b/backend/src/casos-de-uso/turnos-cliente/infraestructura/repositorios/turno-cliente.repositorio.ts
+new file mode 100644
+index 0000000..e198a8d
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/infraestructura/repositorios/turno-cliente.repositorio.ts
+@@ -0,0 +1,146 @@
++import { pool } from "../../../../configuracion/db.ts";
++import type {
++  DetalleTurnoNotificacion,
++  FranjaHoraria,
++  TurnoCliente
++} from "../../dominio/turno-cliente.entidad.ts";
++import { ZONA_NOMBRE } from "../validacion/turno.validaciones.ts";
++
++export const buscarServicioActivo = async (id_servicio: number) => {
++  const r = await pool.query<{ id_servicios: number; nombre: string; duracion: number; precio: string }>(
++    `SELECT id_servicios, nombre, duracion, precio FROM servicios WHERE id_servicios = $1 AND activo = TRUE`,
++    [id_servicio]
++  );
++  return r.rows[0];
++};
++
++export const buscarEmpleadoActivo = async (id_empleado: number) => {
++  const r = await pool.query<{ id_empleados: number; nombre: string }>(
++    `SELECT id_empleados, nombre FROM empleados WHERE id_empleados = $1 AND activo = TRUE`,
++    [id_empleado]
++  );
++  return r.rows[0];
++};
++
++// Franjas de atención del empleado para un día de la semana.
++// "tieneHorarios" indica si el empleado tiene algún horario cargado (en cualquier día).
++export const buscarFranjasDelDia = async (id_empleado: number, diaSemana: number) => {
++  const r = await pool.query<FranjaHoraria>(
++    `SELECT hora_inicio::text AS hora_inicio, hora_fin::text AS hora_fin
++     FROM horarios_empleados
++     WHERE empleado_id = $1 AND dia_semana = $2
++     ORDER BY hora_inicio`,
++    [id_empleado, diaSemana]
++  );
++
++  if (r.rows.length > 0) return { franjas: r.rows, tieneHorarios: true };
++
++  const total = await pool.query<{ total: number }>(
++    `SELECT COUNT(*)::int AS total FROM horarios_empleados WHERE empleado_id = $1`,
++    [id_empleado]
++  );
++  return { franjas: [] as FranjaHoraria[], tieneHorarios: (total.rows[0]?.total ?? 0) > 0 };
++};
++
++// Turnos activos de un empleado en una fecha (hora local de Argentina), con su duración.
++export const buscarOcupadosDelEmpleado = async (id_empleado: number, fecha: string) => {
++  const r = await pool.query<{ inicio: string; duracion: number }>(
++    `
++    SELECT TO_CHAR(t.fecha AT TIME ZONE '${ZONA_NOMBRE}', 'HH24:MI') AS inicio,
++           s.duracion
++    FROM turnos t
++    JOIN servicios s ON s.id_servicios = t.servicio_id
++    WHERE t.empleado_id = $1
++      AND t.estado <> 'cancelado'
++      AND (t.fecha AT TIME ZONE '${ZONA_NOMBRE}')::date = $2::date
++    `,
++    [id_empleado, fecha]
++  );
++  return r.rows;
++};
++
++// Turnos activos del cliente en una fecha (para no reservar dos a la misma hora)
++export const buscarOcupadosDelCliente = async (id_cliente: number, fecha: string) => {
++  const r = await pool.query<{ inicio: string; duracion: number }>(
++    `
++    SELECT TO_CHAR(t.fecha AT TIME ZONE '${ZONA_NOMBRE}', 'HH24:MI') AS inicio,
++           s.duracion
++    FROM turnos t
++    JOIN servicios s ON s.id_servicios = t.servicio_id
++    WHERE t.cliente_id = $1
++      AND t.estado <> 'cancelado'
++      AND (t.fecha AT TIME ZONE '${ZONA_NOMBRE}')::date = $2::date
++    `,
++    [id_cliente, fecha]
++  );
++  return r.rows;
++};
++
++export const insertarTurno = async (
++  id_cliente: number,
++  id_empleado: number,
++  id_servicio: number,
++  fecha: Date,
++  estado: string
++) => {
++  const r = await pool.query<{ id_turnos: number }>(
++    `INSERT INTO turnos (cliente_id, empleado_id, servicio_id, fecha, estado)
++     VALUES ($1, $2, $3, $4, $5)
++     RETURNING id_turnos`,
++    [id_cliente, id_empleado, id_servicio, fecha.toISOString(), estado]
++  );
++  return r.rows[0]!.id_turnos;
++};
++
++const SELECT_TURNO = `
++  SELECT t.id_turnos,
++         t.fecha,
++         t.estado,
++         t.servicio_id,
++         s.nombre   AS servicio_nombre,
++         s.precio,
++         s.duracion,
++         t.empleado_id,
++         e.nombre   AS empleado_nombre
++  FROM turnos t
++  JOIN servicios s ON s.id_servicios = t.servicio_id
++  JOIN empleados e ON e.id_empleados = t.empleado_id
++`;
++
++export const listarTurnosDelCliente = async (id_cliente: number) => {
++  const r = await pool.query<TurnoCliente>(
++    `${SELECT_TURNO} WHERE t.cliente_id = $1 ORDER BY t.fecha DESC`,
++    [id_cliente]
++  );
++  return r.rows;
++};
++
++export const obtenerDetalleParaNotificar = async (id_turno: number) => {
++  const r = await pool.query<DetalleTurnoNotificacion>(
++    `
++    SELECT t.id_turnos, t.fecha, t.estado,
++           t.servicio_id, s.nombre AS servicio_nombre, s.precio, s.duracion,
++           t.empleado_id, e.nombre AS empleado_nombre,
++           c.nombre   AS cliente_nombre,
++           c.apellido AS cliente_apellido,
++           u.email    AS cliente_email,
++           c.celular  AS cliente_celular
++    FROM turnos t
++    JOIN servicios s ON s.id_servicios = t.servicio_id
++    JOIN empleados e ON e.id_empleados = t.empleado_id
++    JOIN clientes  c ON c.id_cliente   = t.cliente_id
++    JOIN usuarios  u ON u.id_usuario   = c.id_cliente
++    WHERE t.id_turnos = $1
++    `,
++    [id_turno]
++  );
++  return r.rows[0];
++};
++
++export const registrarEventoAuditoria = async (cliente_id: number, evento: string) => {
++  try {
++    await pool.query(`INSERT INTO log_auditoria (cliente_id, evento) VALUES ($1, $2)`, [cliente_id, evento]);
++  } catch (error) {
++    console.error("No se pudo registrar el evento de auditoría:", error);
++  }
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/infraestructura/validacion/turno.validaciones.ts b/backend/src/casos-de-uso/turnos-cliente/infraestructura/validacion/turno.validaciones.ts
+new file mode 100644
+index 0000000..d2986e1
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/infraestructura/validacion/turno.validaciones.ts
+@@ -0,0 +1,44 @@
++// La peluquería trabaja en hora de Argentina (UTC-3, sin horario de verano).
++// El front manda la fecha ("2026-12-17") y la hora ("16:00") tal como las ve el
++// cliente; acá se arma el instante exacto con la zona -03:00 para que en la base
++// (TIMESTAMPTZ) quede bien guardado, sin importar la zona del servidor.
++export const ZONA_ARGENTINA = "-03:00";
++export const ZONA_NOMBRE = "America/Argentina/Buenos_Aires";
++
++const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
++const REGEX_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
++
++export const esFechaValida = (fecha: unknown): fecha is string => {
++  if (typeof fecha !== "string" || !REGEX_FECHA.test(fecha)) return false;
++  const [a, m, d] = fecha.split("-").map(Number) as [number, number, number];
++  const prueba = new Date(Date.UTC(a, m - 1, d));
++  return prueba.getUTCFullYear() === a && prueba.getUTCMonth() === m - 1 && prueba.getUTCDate() === d;
++};
++
++export const esHoraValida = (hora: unknown): hora is string =>
++  typeof hora === "string" && REGEX_HORA.test(hora);
++
++export const esIdValido = (id: unknown): id is number =>
++  Number.isInteger(id) && (id as number) > 0;
++
++// Instante (Date) de una fecha + hora de Argentina
++export const instanteArgentina = (fecha: string, hora: string) =>
++  new Date(`${fecha}T${hora}:00${ZONA_ARGENTINA}`);
++
++// 0 = domingo ... 6 = sábado (igual que horarios_empleados.dia_semana)
++export const diaDeLaSemana = (fecha: string) => {
++  const [a, m, d] = fecha.split("-").map(Number) as [number, number, number];
++  return new Date(Date.UTC(a, m - 1, d)).getUTCDay();
++};
++
++// "09:30:00" o "09:30" → minutos desde las 00:00
++export const aMinutos = (hora: string) => {
++  const [h, m] = hora.split(":").map(Number) as [number, number];
++  return h * 60 + m;
++};
++
++export const aHora = (minutos: number) =>
++  `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
++
++// Solo se puede reservar hasta 60 días hacia adelante
++export const DIAS_MAXIMOS_ANTICIPACION = 60;
+diff --git a/backend/src/casos-de-uso/turnos-cliente/interfaces/controladores/turnos-cliente.controlador.ts b/backend/src/casos-de-uso/turnos-cliente/interfaces/controladores/turnos-cliente.controlador.ts
+new file mode 100644
+index 0000000..39de2a0
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/interfaces/controladores/turnos-cliente.controlador.ts
+@@ -0,0 +1,66 @@
++// Controladores de los turnos del cliente logueado (todas las rutas exigen sesión)
++import type { Request, Response } from "express";
++import { ErrorTurno } from "../../dominio/error-turno.ts";
++import { consultarDisponibilidadCasoDeUso } from "../../aplicacion/consultar-disponibilidad.ts";
++import { reservarTurnoCasoDeUso } from "../../aplicacion/reservar-turno.ts";
++import { listarMisTurnosCasoDeUso } from "../../aplicacion/listar-mis-turnos.ts";
++import { avisarTurnoReservado } from "../../infraestructura/notificaciones/aviso-turno.servicio.ts";
++
++// verificarSesion (CU-02) deja el contenido del token en res.locals.sesion
++const idClienteLogueado = (res: Response): number => res.locals.sesion.id_cliente;
++
++const responderError = (res: Response, error: unknown, mensajeGenerico: string) => {
++  if (error instanceof ErrorTurno) {
++    res.status(error.estadoHttp).json({ codigo: error.codigo, message: error.message });
++    return;
++  }
++  console.error(error);
++  res.status(500).json({ codigo: "ERROR_INTERNO", message: mensajeGenerico });
++};
++
++// GET /mis-turnos
++export const listarMisTurnosController = async (_req: Request, res: Response) => {
++  try {
++    res.status(200).json(await listarMisTurnosCasoDeUso(idClienteLogueado(res)));
++  } catch (error) {
++    responderError(res, error, "Error al obtener tus turnos");
++  }
++};
++
++// GET /mis-turnos/disponibilidad?empleado_id=1&servicio_id=2&fecha=2026-12-17
++export const disponibilidadController = async (req: Request, res: Response) => {
++  try {
++    const { empleado_id, servicio_id, fecha } = req.query;
++    const resultado = await consultarDisponibilidadCasoDeUso({ empleado_id, servicio_id, fecha });
++    res.status(200).json({ fecha: resultado.fecha, horarios: resultado.horarios });
++  } catch (error) {
++    responderError(res, error, "Error al consultar los horarios disponibles");
++  }
++};
++
++// POST /mis-turnos  { empleado_id, servicio_id, fecha: "2026-12-17", hora: "16:00" }
++export const reservarTurnoController = async (req: Request, res: Response) => {
++  try {
++    const { empleado_id, servicio_id, fecha, hora } = req.body ?? {};
++    const turno = await reservarTurnoCasoDeUso(idClienteLogueado(res), { empleado_id, servicio_id, fecha, hora });
++
++    // Primero se responde al front...
++    res.status(201).json({
++      mensaje: "Te enviamos la confirmación por email y WhatsApp.",
++      turno: {
++        id_turnos: turno.id_turnos,
++        fecha: turno.fecha,
++        estado: turno.estado,
++        servicio_nombre: turno.servicio_nombre,
++        empleado_nombre: turno.empleado_nombre,
++        precio: turno.precio,
++        duracion: turno.duracion
++      }
++    });
++
++    // ...y después se mandan el email y el WhatsApp, sin hacer esperar al cliente
++    avisarTurnoReservado(turno).catch((error) => console.error("Error enviando avisos del turno:", error));
++  } catch (error) {
++    responderError(res, error, "Error al reservar el turno");
++  }
++};
+diff --git a/backend/src/casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts b/backend/src/casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts
+new file mode 100644
+index 0000000..fdd7709
+--- /dev/null
++++ b/backend/src/casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts
+@@ -0,0 +1,17 @@
++// Rutas de los turnos del cliente logueado (panel cliente).
++// Todas usan el middleware de sesión del CU-02.
++import { Router } from "express";
++import { verificarSesion } from "../../../CU-02-iniciar-sesion/interfaces/middlewares/verificar-sesion.middleware.ts";
++import {
++  disponibilidadController,
++  listarMisTurnosController,
++  reservarTurnoController
++} from "../controladores/turnos-cliente.controlador.ts";
++
++const router = Router();
++
++router.get("/mis-turnos", verificarSesion, listarMisTurnosController);
++router.get("/mis-turnos/disponibilidad", verificarSesion, disponibilidadController);
++router.post("/mis-turnos", verificarSesion, reservarTurnoController);
++
++export default router;
+diff --git a/frontend/casos-de-uso/panel-cliente/clientes/clientes.js b/frontend/casos-de-uso/panel-cliente/clientes/clientes.js
+index 0c35519..31b5207 100644
+--- a/frontend/casos-de-uso/panel-cliente/clientes/clientes.js
++++ b/frontend/casos-de-uso/panel-cliente/clientes/clientes.js
+@@ -1,13 +1,10 @@
+ (async function () {
+-    const { getDatos } = await import("../../../global/js/peticiones-api.js");
+-    const { API_TURNOS, API_SERVICIOS, API_EMPLEADOS, API_CLIENTES } = await import("../../../global/js/configuracion-api.js");
+-
+     const { obtenerSesion } = await import("../../../global/js/sesion.js");
+ 
+     // CU-02: el cliente logueado (comun-del-panel.js ya redirige al login si no hay sesión)
+     const sesion = obtenerSesion();
+     if (!sesion) return;
+-    const CLIENTE_ID = sesion.cliente.id_cliente;
++    const ZONA = "America/Argentina/Buenos_Aires";
+ 
+     const el = {
+         saludoTitulo: document.getElementById("saludoTitulo"),
+@@ -23,21 +20,15 @@
+     pintarSaludo(null);
+ 
+     try {
+-        const [turnos, servicios, empleados, clientes] = await Promise.all([
+-            getDatos(API_TURNOS),
+-            getDatos(API_SERVICIOS),
+-            getDatos(API_EMPLEADOS),
+-            getDatos(API_CLIENTES),
+-        ]);
+-
+-        const cliente = clientes.find(c => c.id_clientes === CLIENTE_ID);
+-        const serviciosPorId = indexarPorId(servicios, "id_servicios");
+-        const empleadosPorId = indexarPorId(empleados, "id_empleados");
+-        const turnosCliente = turnos.filter(t => t.cliente_id === CLIENTE_ID);
+-
+-        pintarSaludo(cliente);
+-        pintarProximoTurno(turnosCliente, serviciosPorId, empleadosPorId);
+-        pintarHistorialReciente(turnosCliente, serviciosPorId, empleadosPorId);
++        // Turnos del cliente logueado, con servicio y profesional ya incluidos
++        const { API_MIS_TURNOS } = await import("../../../global/js/configuracion-api.js");
++        const { cabeceraAutorizacion } = await import("../../../global/js/sesion.js");
++        const respuesta = await fetch(API_MIS_TURNOS, { headers: { ...cabeceraAutorizacion() } });
++        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
++        const turnosCliente = await respuesta.json();
++
++        pintarProximoTurno(turnosCliente);
++        pintarHistorialReciente(turnosCliente);
+ 
+     } catch (err) {
+         console.error("Error cargando el inicio del cliente:", err);
+@@ -51,10 +42,10 @@
+         el.saludoTitulo.textContent = `Hola, ${nombre} 👋`;
+     }
+ 
+-    function pintarProximoTurno(turnosCliente, serviciosPorId, empleadosPorId) {
++    function pintarProximoTurno(turnosCliente) {
+         const ahora = new Date();
+         const proximo = turnosCliente
+-            .filter(t => new Date(t.fecha) >= ahora && t.estado !== "cancelado")
++            .filter(t => new Date(t.fecha) >= ahora && t.estado !== "cancelado" && t.estado !== "finalizado")
+             .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))[0];
+ 
+         if (!proximo) {
+@@ -62,8 +53,6 @@
+             return;
+         }
+ 
+-        const servicio = serviciosPorId[proximo.servicio_id];
+-        const empleado = empleadosPorId[proximo.empleado_id];
+         const fecha = new Date(proximo.fecha);
+ 
+         el.proximoTurnoBox.innerHTML = `
+@@ -72,13 +61,13 @@
+             </div>
+             <div class="turno-info">
+                 <h4>${formatoFechaLarga(fecha)}</h4>
+-                <p>${servicio ? servicio.nombre : "Servicio sin datos"}</p>
+-                <p>${empleado ? empleado.nombre : "Profesional sin datos"}</p>
++                <p>${proximo.servicio_nombre}</p>
++                <p>${proximo.empleado_nombre}</p>
+             </div>
+         `;
+     }
+ 
+-    function pintarHistorialReciente(turnosCliente, serviciosPorId, empleadosPorId) {
++    function pintarHistorialReciente(turnosCliente) {
+         const recientes = [...turnosCliente]
+             .filter(t => t.estado === "finalizado" || t.estado === "cancelado")
+             .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+@@ -90,32 +79,24 @@
+         }
+ 
+         el.historialTbody.innerHTML = recientes.map(t => {
+-            const servicio = serviciosPorId[t.servicio_id];
+-            const empleado = empleadosPorId[t.empleado_id];
+             const badge = badgeInfo(t.estado);
+-            const fecha = new Date(t.fecha).toLocaleDateString("es-AR");
++            const fecha = new Date(t.fecha).toLocaleDateString("es-AR", { timeZone: ZONA });
+ 
+             return `
+             <tr>
+                 <td class="persona">
+-                    <div class="avatar-initials avatar-xs">${iniciales(empleado ? empleado.nombre : "??")}</div>
+-                    ${servicio ? servicio.nombre : "Servicio sin datos"}
++                    <div class="avatar-initials avatar-xs">${iniciales(t.empleado_nombre)}</div>
++                    ${t.servicio_nombre}
+                 </td>
+-                <td>${empleado ? empleado.nombre : "-"}</td>
++                <td>${t.empleado_nombre}</td>
+                 <td>${fecha}</td>
+-                <td>${servicio ? formatoMoneda(servicio.precio) : "-"}</td>
++                <td>${formatoMoneda(t.precio)}</td>
+                 <td><span class="badge ${badge.clase}">${badge.texto}</span></td>
+             </tr>`;
+         }).join("");
+     }
+ 
+     /* -------- helpers -------- */
+-    function indexarPorId(lista, campoId) {
+-        const mapa = {};
+-        for (const item of lista) mapa[item[campoId]] = item;
+-        return mapa;
+-    }
+-
+     function iniciales(nombre) {
+         if (!nombre) return "??";
+         return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0].toUpperCase()).join("");
+@@ -126,11 +107,11 @@
+     }
+ 
+     function formatoHora12(fecha) {
+-        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
++        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: ZONA }) + " hs";
+     }
+ 
+     function formatoFechaLarga(fecha) {
+-        const texto = fecha.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
++        const texto = fecha.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: ZONA });
+         return texto.charAt(0).toUpperCase() + texto.slice(1);
+     }
+ 
+@@ -139,7 +120,7 @@
+             finalizado: { texto: "Completado", clase: "badge-completado" },
+             cancelado: { texto: "Cancelado", clase: "badge-cancelado" },
+             confirmado: { texto: "Confirmado", clase: "badge-confirmado" },
+-            pendiente: { texto: "Pendiente", clase: "badge-pendiente" },
++            pendiente: { texto: "Reservado", clase: "badge-pendiente" },
+         };
+         return mapa[estado] || { texto: estado, clase: "" };
+     }
+diff --git a/frontend/casos-de-uso/panel-cliente/comun/comun-del-panel.js b/frontend/casos-de-uso/panel-cliente/comun/comun-del-panel.js
+index 1b42311..27de135 100644
+--- a/frontend/casos-de-uso/panel-cliente/comun/comun-del-panel.js
++++ b/frontend/casos-de-uso/panel-cliente/comun/comun-del-panel.js
+@@ -19,6 +19,12 @@
+     import(MENU)
+         .then(({ iniciarMenuUsuario }) => iniciarMenuUsuario())
+         .catch((error) => console.error("No se pudo cargar el menú de usuario:", error));
++
++    // Menú hamburguesa para celular: ver menu-lateral.js
++    const MENU_LATERAL = new URL("./menu-lateral.js", document.currentScript.src).href;
++    import(MENU_LATERAL)
++        .then(({ iniciarMenuLateral }) => iniciarMenuLateral())
++        .catch((error) => console.error("No se pudo cargar el menú lateral:", error));
+ })();
+ // Mantiene el sidebar y el topbar fijos: al navegar entre secciones,
+ // hace fetch de la página destino y reemplaza solo el contenido
+diff --git a/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.css b/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.css
+new file mode 100644
+index 0000000..7c11936
+--- /dev/null
++++ b/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.css
+@@ -0,0 +1,137 @@
++/* ==========================================================
++   Menú hamburguesa del panel cliente (celular y tablet).
++   En pantallas de hasta 900px el menú lateral (#sidebar) queda
++   oculto (estilos-paneles.css) y se abre con este botón como
++   un cajón desde la izquierda. Lógica en menu-lateral.js.
++========================================================== */
++
++.menu-lateral-toggle {
++    display: none;
++}
++
++@media (max-width: 900px) {
++
++    /* Botón: mismo estilo que el de la página web (inicio.css) */
++    .panel-topbar .menu-lateral-toggle,
++    .panel-topbar .menu-lateral-toggle:hover {
++        display: inline-flex;
++        align-items: center;
++        gap: 10px;
++        flex-shrink: 0;
++        padding: 10px 14px;
++        background: var(--section);
++        border: 1px solid var(--border);
++        border-radius: 10px;
++        color: var(--dark);
++        font: inherit;
++        font-size: 15px;
++        font-weight: 600;
++        cursor: pointer;
++        box-shadow: none;
++    }
++
++    .panel-topbar .menu-lateral-toggle:hover {
++        border-color: var(--primary);
++    }
++
++    .menu-lateral-icono {
++        position: relative;
++        width: 22px;
++        height: 16px;
++    }
++
++    .menu-lateral-icono span {
++        position: absolute;
++        left: 0;
++        width: 100%;
++        height: 2px;
++        border-radius: 2px;
++        background: currentColor;
++        transition: transform .3s, opacity .2s, top .3s;
++    }
++
++    .menu-lateral-icono span:nth-child(1) { top: 0; }
++    .menu-lateral-icono span:nth-child(2) { top: 7px; }
++    .menu-lateral-icono span:nth-child(3) { top: 14px; }
++
++    /* Abierto: ☰ pasa a ✕ */
++    body.menu-lateral-abierto .panel-topbar .menu-lateral-toggle {
++        background: var(--primary);
++        border-color: var(--primary);
++        color: #fff;
++    }
++
++    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(1) { top: 7px; transform: rotate(45deg); }
++    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(2) { opacity: 0; }
++    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
++
++    /* Barra superior: [☰]  ...  [🔔 avatar] y debajo el saludo */
++    .panel-topbar {
++        display: grid;
++        grid-template-columns: auto 1fr auto;
++        align-items: center;
++        row-gap: 16px;
++        padding: 16px 16px 0;
++    }
++
++    .panel-topbar .menu-lateral-toggle {
++        grid-column: 1;
++        grid-row: 1;
++    }
++
++    .panel-topbar .panel-topbar-actions {
++        grid-column: 3;
++        grid-row: 1;
++        width: auto;
++        margin: 0;
++        justify-self: end;
++    }
++
++    .panel-topbar .panel-greeting {
++        grid-column: 1 / -1;
++        grid-row: 2;
++    }
++
++    /* Cajón */
++    #sidebar {
++        width: min(280px, 85vw);
++        height: 100vh;
++        height: 100dvh;
++        overflow-y: auto;
++        box-shadow: 0 0 40px rgba(0, 0, 0, .18);
++        z-index: 1500;
++    }
++
++    /* Fondo oscuro detrás del cajón */
++    .menu-lateral-fondo {
++        position: fixed;
++        inset: 0;
++        z-index: 1400;
++        background: rgba(30, 42, 39, .45);
++        opacity: 0;
++        visibility: hidden;
++        transition: opacity .25s, visibility 0s linear .25s;
++    }
++
++    body.menu-lateral-abierto .menu-lateral-fondo {
++        opacity: 1;
++        visibility: visible;
++        transition: opacity .25s, visibility 0s;
++    }
++
++    /* Con el cajón abierto no se desplaza la página de atrás */
++    body.menu-lateral-abierto {
++        overflow: hidden;
++    }
++
++    .panel-content {
++        padding-left: 16px;
++        padding-right: 16px;
++    }
++}
++
++@media (max-width: 420px) {
++    .menu-lateral-toggle .menu-lateral-texto {
++        display: none;
++    }
++}
+diff --git a/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.js b/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.js
+new file mode 100644
+index 0000000..e7417cb
+--- /dev/null
++++ b/frontend/casos-de-uso/panel-cliente/comun/menu-lateral.js
+@@ -0,0 +1,67 @@
++// Menú hamburguesa del panel cliente.
++// En celular/tablet (hasta 900px) agrega un botón "☰ Menú" en la barra
++// superior que abre el menú lateral (#sidebar) como un cajón.
++// Se cierra al elegir una opción, al tocar el fondo oscuro o con Esc.
++// Lo carga comun-del-panel.js en todas las páginas del panel.
++
++const CSS = new URL("./menu-lateral.css", import.meta.url).href;
++const PANTALLA_CHICA = window.matchMedia("(max-width: 900px)");
++
++export function iniciarMenuLateral() {
++    const sidebar = document.getElementById("sidebar");
++    const topbar = document.querySelector(".panel-topbar");
++    if (!sidebar || !topbar || document.getElementById("menuLateralToggle")) return;
++
++    if (!document.querySelector(`link[href="${CSS}"]`)) {
++        const link = document.createElement("link");
++        link.rel = "stylesheet";
++        link.href = CSS;
++        document.head.appendChild(link);
++    }
++
++    sidebar.setAttribute("aria-label", "Menú principal");
++
++    const boton = document.createElement("button");
++    boton.type = "button";
++    boton.id = "menuLateralToggle";
++    boton.className = "menu-lateral-toggle";
++    boton.setAttribute("aria-controls", "sidebar");
++    boton.setAttribute("aria-expanded", "false");
++    boton.setAttribute("aria-label", "Abrir menú");
++    boton.innerHTML = `
++        <span class="menu-lateral-icono" aria-hidden="true"><span></span><span></span><span></span></span>
++        <span class="menu-lateral-texto">Menú</span>
++    `;
++    topbar.prepend(boton);
++
++    const fondo = document.createElement("div");
++    fondo.className = "menu-lateral-fondo";
++    document.body.appendChild(fondo);
++
++    const abrir = (si) => {
++        sidebar.classList.toggle("active", si);
++        document.body.classList.toggle("menu-lateral-abierto", si);
++        boton.setAttribute("aria-expanded", String(si));
++        boton.setAttribute("aria-label", si ? "Cerrar menú" : "Abrir menú");
++    };
++
++    boton.addEventListener("click", () => abrir(!sidebar.classList.contains("active")));
++    fondo.addEventListener("click", () => abrir(false));
++
++    document.addEventListener("keydown", (e) => {
++        if (e.key === "Escape" && sidebar.classList.contains("active")) {
++            abrir(false);
++            boton.focus();
++        }
++    });
++
++    // Al elegir una sección (o el link de WhatsApp) se cierra el cajón
++    sidebar.addEventListener("click", (e) => {
++        if (e.target.closest("a")) abrir(false);
++    });
++
++    // Si se agranda la pantalla con el cajón abierto, se cierra
++    PANTALLA_CHICA.addEventListener("change", (e) => {
++        if (!e.matches) abrir(false);
++    });
++}
+diff --git a/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.css b/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.css
+index 2814fed..4deee22 100644
+--- a/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.css
++++ b/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.css
+@@ -1 +1,67 @@
+ /* Estilos propios de mis-turnos.html. */
++
++/* ----- Aviso al llegar desde "Reservar turno" ----- */
++.aviso-turno {
++    display: flex;
++    align-items: flex-start;
++    gap: 12px;
++    margin-bottom: 16px;
++    padding: 14px 16px;
++    background: var(--success-bg, #d4edda);
++    border: 1px solid rgba(22, 163, 74, .25);
++    border-radius: var(--radius-md, 12px);
++    color: var(--dark);
++    animation: aviso-entrar .35s ease;
++}
++
++.aviso-turno strong {
++    color: var(--success, #16a34a);
++}
++
++.aviso-turno p {
++    margin: 2px 0 0;
++    font-size: var(--font-xs, 12px);
++    color: var(--dark);
++}
++
++.aviso-turno-icono {
++    flex-shrink: 0;
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    width: 26px;
++    height: 26px;
++    border-radius: 50%;
++    background: var(--success, #16a34a);
++    color: #fff;
++    font-weight: 700;
++}
++
++.aviso-turno-cerrar,
++.aviso-turno-cerrar:hover {
++    margin-left: auto;
++    padding: 0 4px;
++    background: none;
++    border: none;
++    color: var(--muted);
++    font-size: 20px;
++    line-height: 1;
++    cursor: pointer;
++}
++
++/* Turno recién reservado */
++.turno-item.turno-nuevo {
++    border-radius: var(--radius-md, 12px);
++    border-color: var(--primary);
++    box-shadow: 0 0 0 3px rgba(184, 138, 42, .18);
++}
++
++.link-reservar {
++    color: var(--primary);
++    font-weight: 600;
++}
++
++@keyframes aviso-entrar {
++    from { opacity: 0; transform: translateY(-6px); }
++    to   { opacity: 1; transform: none; }
++}
+diff --git a/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.js b/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.js
+index 13e9012..f65cf4a 100644
+--- a/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.js
++++ b/frontend/casos-de-uso/panel-cliente/mis-turnos/mis-turnos.js
+@@ -1,38 +1,63 @@
++// Mis turnos (panel cliente): turnos del cliente logueado (GET /mis-turnos).
++// Si se llega desde "Reservar turno", muestra un aviso y resalta el turno nuevo.
+ (async function () {
+-    const { getDatos } = await import("../../../global/js/peticiones-api.js");
+-    const { API_TURNOS, API_SERVICIOS, API_EMPLEADOS } = await import("../../../global/js/configuracion-api.js");
+-
+-    const CLIENTE_ID = 1; // TODO: reemplazar cuando haya login de cliente
+-
+     const el = {
+         tabs: document.getElementById("turnosTabs"),
+         lista: document.getElementById("turnosLista"),
+     };
+     if (!el.tabs) return;
+ 
+-    let turnosCliente = [];
+-    let serviciosPorId = {};
+-    let empleadosPorId = {};
++    const { API_MIS_TURNOS } = await import("../../../global/js/configuracion-api.js");
++    const { obtenerSesion, cabeceraAutorizacion } = await import("../../../global/js/sesion.js");
++    if (!obtenerSesion()) return;   // comun-del-panel.js ya redirige al login
+ 
+-    try {
+-        const [turnos, servicios, empleados] = await Promise.all([
+-            getDatos(API_TURNOS),
+-            getDatos(API_SERVICIOS),
+-            getDatos(API_EMPLEADOS),
+-        ]);
++    const ZONA = "America/Argentina/Buenos_Aires";
++    const AVISO_MIS_TURNOS = "avisoTurnoReservado";
+ 
+-        serviciosPorId = indexarPorId(servicios, "id_servicios");
+-        empleadosPorId = indexarPorId(empleados, "id_empleados");
+-        turnosCliente = turnos.filter(t => t.cliente_id === CLIENTE_ID);
++    let turnos = [];
++    const aviso = leerAviso();
++    if (aviso) mostrarAviso(aviso.mensaje);
++
++    try {
++        const respuesta = await fetch(API_MIS_TURNOS, { headers: { ...cabeceraAutorizacion() } });
++        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
++        turnos = await respuesta.json();
+ 
++        // Siempre se abre en "Próximos" (ahí aparece el turno recién reservado)
+         pintarTab("proximos");
+         activarTabs();
+-
+     } catch (err) {
+         console.error("Error cargando mis turnos:", err);
+         el.lista.innerHTML = `<p class="mensaje">No se pudieron cargar tus turnos.</p>`;
+     }
+ 
++    function leerAviso() {
++        try {
++            const dato = JSON.parse(sessionStorage.getItem(AVISO_MIS_TURNOS));
++            sessionStorage.removeItem(AVISO_MIS_TURNOS);
++            return dato;
++        } catch {
++            return null;
++        }
++    }
++
++    function mostrarAviso(texto) {
++        const caja = document.createElement("div");
++        caja.className = "aviso-turno";
++        caja.setAttribute("role", "status");
++        caja.innerHTML = `
++            <span class="aviso-turno-icono">✓</span>
++            <div>
++                <strong>¡Turno reservado!</strong>
++                <p></p>
++            </div>
++            <button type="button" class="aviso-turno-cerrar" aria-label="Cerrar aviso">×</button>
++        `;
++        caja.querySelector("p").textContent = texto || "Te enviamos la confirmación por email y WhatsApp.";
++        caja.querySelector(".aviso-turno-cerrar").addEventListener("click", () => caja.remove());
++        el.tabs.parentElement.prepend(caja);
++    }
++
+     function activarTabs() {
+         el.tabs.addEventListener("click", (ev) => {
+             const boton = ev.target.closest(".tab");
+@@ -44,52 +69,67 @@
+     }
+ 
+     function pintarTab(tab) {
++        el.tabs.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+         const ahora = new Date();
++        const esProximo = (t) => new Date(t.fecha) >= ahora && t.estado !== "cancelado" && t.estado !== "finalizado";
+ 
+         const filtrados = tab === "proximos"
+-            ? turnosCliente.filter(t => new Date(t.fecha) >= ahora && t.estado !== "cancelado")
+-                .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+-            : turnosCliente.filter(t => new Date(t.fecha) < ahora || t.estado === "cancelado")
+-                .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
++            ? turnos.filter(esProximo).sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
++            : turnos.filter(t => !esProximo(t)).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+ 
+         if (filtrados.length === 0) {
+-            el.lista.innerHTML = `<p class="mensaje">No tenés turnos ${tab === "proximos" ? "próximos" : "pasados"}.</p>`;
++            el.lista.innerHTML = tab === "proximos"
++                ? `<p class="mensaje">No tenés turnos próximos. <a href="../reservar-turno/reservar-turno.html" class="link-reservar">Reservá uno</a></p>`
++                : `<p class="mensaje">No tenés turnos pasados.</p>`;
++            activarLinkReservar();
+             return;
+         }
+ 
+         el.lista.innerHTML = filtrados.map(t => {
+-            const servicio = serviciosPorId[t.servicio_id];
+-            const empleado = empleadosPorId[t.empleado_id];
+             const badge = badgeInfo(t.estado);
+             const fecha = new Date(t.fecha);
++            const nuevo = aviso && aviso.id_turnos === t.id_turnos;
+ 
+             return `
+-            <div class="turno-item">
++            <div class="turno-item${nuevo ? " turno-nuevo" : ""}">
+                 <div class="fecha-box">
+-                    <div class="dia-semana">${fecha.toLocaleDateString("es-AR", { weekday: "short" })}</div>
+-                    <div class="dia-num">${String(fecha.getDate()).padStart(2, "0")}</div>
+-                    <div class="mes">${fecha.toLocaleDateString("es-AR", { month: "short" })}</div>
++                    <div class="dia-semana">${fecha.toLocaleDateString("es-AR", { weekday: "short", timeZone: ZONA })}</div>
++                    <div class="dia-num">${fecha.toLocaleDateString("es-AR", { day: "2-digit", timeZone: ZONA })}</div>
++                    <div class="mes">${fecha.toLocaleDateString("es-AR", { month: "short", timeZone: ZONA })}</div>
+                 </div>
+                 <div class="info">
+-                    <h4>${formatoHora12(fecha)} · ${servicio ? servicio.nombre : "Servicio sin datos"}</h4>
+-                    <p>${empleado ? empleado.nombre : "Profesional sin datos"}</p>
++                    <h4>${formatoHora(fecha)} · ${escapar(t.servicio_nombre)}</h4>
++                    <p>${escapar(t.empleado_nombre)} · ${t.duracion} min · ${formatoMoneda(t.precio)}</p>
+                 </div>
+                 <span class="badge ${badge.clase}">${badge.texto}</span>
+-                <div class="acciones">
+-                    <button class="btn-outline btn-sm">Ver detalle</button>
+-                </div>
+             </div>`;
+         }).join("");
++
++        el.lista.querySelector(".turno-nuevo")?.scrollIntoView({ behavior: "smooth", block: "center" });
++    }
++
++    // El link "Reservá uno" usa la navegación sin recarga del menú lateral
++    function activarLinkReservar() {
++        el.lista.querySelector(".link-reservar")?.addEventListener("click", (e) => {
++            const link = [...document.querySelectorAll(".sidebar-menu a")]
++                .find(a => new URL(a.href).pathname.endsWith("/reservar-turno/reservar-turno.html"));
++            if (link) {
++                e.preventDefault();
++                link.click();
++            }
++        });
++    }
++
++    function formatoHora(fecha) {
++        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: ZONA }) + " hs";
+     }
+ 
+-    function indexarPorId(lista, campoId) {
+-        const mapa = {};
+-        for (const item of lista) mapa[item[campoId]] = item;
+-        return mapa;
++    function formatoMoneda(valor) {
++        return "$" + Math.round(Number(valor) || 0).toLocaleString("es-AR");
+     }
+ 
+-    function formatoHora12(fecha) {
+-        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
++    function escapar(texto) {
++        return String(texto ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+     }
+ 
+     function badgeInfo(estado) {
+@@ -97,8 +137,8 @@
+             finalizado: { texto: "Completado", clase: "badge-completado" },
+             cancelado: { texto: "Cancelado", clase: "badge-cancelado" },
+             confirmado: { texto: "Confirmado", clase: "badge-confirmado" },
+-            pendiente: { texto: "Pendiente", clase: "badge-pendiente" },
++            pendiente: { texto: "Reservado", clase: "badge-pendiente" },
+         };
+         return mapa[estado] || { texto: estado, clase: "" };
+     }
+-})();
+\ No newline at end of file
++})();
+diff --git a/frontend/casos-de-uso/panel-cliente/reservar-turno/reservar-turno.js b/frontend/casos-de-uso/panel-cliente/reservar-turno/reservar-turno.js
+index a82b3d6..ebde227 100644
+--- a/frontend/casos-de-uso/panel-cliente/reservar-turno/reservar-turno.js
++++ b/frontend/casos-de-uso/panel-cliente/reservar-turno/reservar-turno.js
+@@ -1,13 +1,19 @@
++// Reservar turno (panel cliente).
++// 1) Servicio  2) Profesional  3) Fecha y hora  4) Confirmación
++// Los horarios salen del backend (GET /mis-turnos/disponibilidad): solo se
++// muestran los libres de ese profesional para ese día y ese servicio.
++// Al confirmar (POST /mis-turnos) se va a "Mis turnos", y el backend manda
++// la confirmación por email y WhatsApp.
+ (async function () {
+-    const { getDatos, postDatos } = await import("../../../global/js/peticiones-api.js");
+-    const { API_SERVICIOS, API_EMPLEADOS, API_TURNOS } = await import("../../../global/js/configuracion-api.js");
+-
+-    // TODO: reemplazar por el id real cuando exista login de cliente
+-    const CLIENTE_ID = 1;
++    const { getDatos } = await import("../../../global/js/peticiones-api.js");
++    const { API_SERVICIOS, API_EMPLEADOS, API_MIS_TURNOS, API_DISPONIBILIDAD } =
++        await import("../../../global/js/configuracion-api.js");
++    const { obtenerSesion, cabeceraAutorizacion } = await import("../../../global/js/sesion.js");
+ 
+     const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+     const DIAS_SEMANA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+-    const HORARIOS = ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"];
++    const DIAS_MAXIMOS = 60;   // igual que el backend
++    const AVISO_MIS_TURNOS = "avisoTurnoReservado";
+ 
+     const el = {
+         servicios: document.getElementById("serviciosContainer"),
+@@ -26,32 +32,42 @@
+     };
+ 
+     // Si esta página no está montada en el DOM ahora mismo, no seguimos
+-    // (pasa si panel-cliente.js ya navegó a otra sección).
++    // (pasa si comun-del-panel.js ya navegó a otra sección).
+     if (!el.servicios) return;
++    if (!obtenerSesion()) return;   // comun-del-panel.js ya redirige al login
++
++    const hoy = new Date();
++    hoy.setHours(0, 0, 0, 0);
++    const ultimoDia = new Date(hoy);
++    ultimoDia.setDate(ultimoDia.getDate() + DIAS_MAXIMOS);
+ 
+     const estado = {
+         servicios: [],
+         empleados: [],
+         servicioSeleccionado: null,
+         empleadoSeleccionado: null,
+-        fechaMostrada: new Date(),
+-        diaSeleccionado: null,
+-        horaSeleccionada: null,
++        fechaMostrada: new Date(hoy.getFullYear(), hoy.getMonth(), 1),
++        diaSeleccionado: null,       // "2026-12-17"
++        horaSeleccionada: null,      // "16:00"
++        consultaHorarios: 0,         // para descartar respuestas viejas
+         enviando: false,
+     };
+ 
++    el.btnContinuar.textContent = "Confirmar turno";
+     activarCalendarioNav();
+-    activarBotonContinuar();
++    el.btnContinuar.addEventListener("click", confirmarReserva);
++    el.timeSlots.addEventListener("click", onSeleccionarHorario);
+     pintarCalendario();
+     pintarHorarios();
++    actualizarResumen();
+ 
+     try {
+         const [servicios, empleados] = await Promise.all([
+             getDatos(API_SERVICIOS),
+             getDatos(API_EMPLEADOS),
+         ]);
+-        estado.servicios = servicios;
+-        estado.empleados = empleados;
++        estado.servicios = servicios.filter(s => s.activo !== false);
++        estado.empleados = empleados.filter(e => e.activo !== false);
+         pintarServicios();
+         pintarProfesionales();
+     } catch (err) {
+@@ -67,13 +83,14 @@
+             return;
+         }
+         el.servicios.innerHTML = estado.servicios.map(s => `
+-            <div class="service-card" data-id="${s.id_servicios}">
++            <div class="service-card" data-id="${s.id_servicios}" role="button" tabindex="0">
+                 <div class="icon">✂️</div>
+-                <h4>${s.nombre}</h4>
++                <h4>${escapar(s.nombre)}</h4>
+                 <p>${s.duracion} min · ${formatoMoneda(s.precio)}</p>
+             </div>
+         `).join("");
+         el.servicios.addEventListener("click", onSeleccionarServicio);
++        el.servicios.addEventListener("keydown", (e) => { if (e.key === "Enter") onSeleccionarServicio(e); });
+     }
+ 
+     function onSeleccionarServicio(ev) {
+@@ -84,6 +101,7 @@
+         const id = Number(card.dataset.id);
+         estado.servicioSeleccionado = estado.servicios.find(s => s.id_servicios === id) || null;
+         actualizarResumen();
++        cargarHorarios();
+     }
+ 
+     /* ================= PROFESIONALES ================= */
+@@ -93,13 +111,14 @@
+             return;
+         }
+         el.profesionales.innerHTML = estado.empleados.map(e => `
+-            <div class="professional-card" data-id="${e.id_empleados}">
++            <div class="professional-card" data-id="${e.id_empleados}" role="button" tabindex="0">
+                 <div class="avatar-initials avatar-sm">${iniciales(e.nombre)}</div>
+-                <h4>${e.nombre}</h4>
++                <h4>${escapar(e.nombre)}</h4>
+                 <p>Estilista</p>
+             </div>
+         `).join("");
+         el.profesionales.addEventListener("click", onSeleccionarProfesional);
++        el.profesionales.addEventListener("keydown", (e) => { if (e.key === "Enter") onSeleccionarProfesional(e); });
+     }
+ 
+     function onSeleccionarProfesional(ev) {
+@@ -110,6 +129,7 @@
+         const id = Number(card.dataset.id);
+         estado.empleadoSeleccionado = estado.empleados.find(e => e.id_empleados === id) || null;
+         actualizarResumen();
++        cargarHorarios();
+     }
+ 
+     /* ================= CALENDARIO ================= */
+@@ -120,7 +140,11 @@
+     }
+ 
+     function cambiarMes(delta) {
+-        estado.fechaMostrada = new Date(estado.fechaMostrada.getFullYear(), estado.fechaMostrada.getMonth() + delta, 1);
++        const nueva = new Date(estado.fechaMostrada.getFullYear(), estado.fechaMostrada.getMonth() + delta, 1);
++        const primerMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
++        const ultimoMes = new Date(ultimoDia.getFullYear(), ultimoDia.getMonth(), 1);
++        if (nueva < primerMes || nueva > ultimoMes) return;
++        estado.fechaMostrada = nueva;
+         pintarCalendario();
+     }
+ 
+@@ -134,11 +158,7 @@
+         const diasEnMes = new Date(anio, mes + 1, 0).getDate();
+         const diasMesAnterior = new Date(anio, mes, 0).getDate();
+ 
+-        const hoy = new Date();
+-        hoy.setHours(0, 0, 0, 0);
+-
+-        let celdas = "";
+-        celdas += DIAS_SEMANA.slice(1).concat(DIAS_SEMANA[0]).map(d => `<div class="weekday">${d}</div>`).join("");
++        let celdas = DIAS_SEMANA.slice(1).concat(DIAS_SEMANA[0]).map(d => `<div class="weekday">${d}</div>`).join("");
+ 
+         for (let i = offsetLunes; i > 0; i--) {
+             celdas += `<div class="day muted">${diasMesAnterior - i + 1}</div>`;
+@@ -146,46 +166,77 @@
+ 
+         for (let dia = 1; dia <= diasEnMes; dia++) {
+             const fecha = new Date(anio, mes, dia);
+-            const esPasado = fecha < hoy;
+-            const esSeleccionado = estado.diaSeleccionado
+-                && fecha.getFullYear() === estado.diaSeleccionado.getFullYear()
+-                && fecha.getMonth() === estado.diaSeleccionado.getMonth()
+-                && fecha.getDate() === estado.diaSeleccionado.getDate();
+-
++            const clave = claveFecha(fecha);
++            const fueraDeRango = fecha < hoy || fecha > ultimoDia;
+             const clases = ["day"];
+-            if (esPasado) clases.push("muted");
+-            if (esSeleccionado) clases.push("selected");
+-
+-            celdas += `<div class="${clases.join(" ")}" ${esPasado ? "" : `data-fecha="${fecha.toISOString()}"`}>${dia}</div>`;
++            if (fueraDeRango) clases.push("muted");
++            if (clave === estado.diaSeleccionado) clases.push("selected");
++            celdas += `<div class="${clases.join(" ")}" ${fueraDeRango ? "" : `data-fecha="${clave}"`}>${dia}</div>`;
+         }
+ 
+-        const totalCeldas = offsetLunes + diasEnMes;
+-        const sobrantes = (7 - (totalCeldas % 7)) % 7;
++        const sobrantes = (7 - ((offsetLunes + diasEnMes) % 7)) % 7;
+         for (let i = 1; i <= sobrantes; i++) {
+             celdas += `<div class="day muted">${i}</div>`;
+         }
+ 
+         el.calendarioGrid.innerHTML = celdas;
+-        el.calendarioGrid.querySelectorAll(".day:not(.muted)").forEach(dia => {
++        el.calendarioGrid.querySelectorAll(".day[data-fecha]").forEach(dia => {
+             dia.addEventListener("click", onSeleccionarDia);
+         });
+     }
+ 
+     function onSeleccionarDia(ev) {
+         const celda = ev.currentTarget;
+-        const fecha = new Date(celda.dataset.fecha);
+-        estado.diaSeleccionado = fecha;
++        estado.diaSeleccionado = celda.dataset.fecha;
+         el.calendarioGrid.querySelectorAll(".day").forEach(d => d.classList.remove("selected"));
+         celda.classList.add("selected");
+         actualizarResumen();
++        cargarHorarios();
++    }
++
++    /* ================= HORARIOS (desde el backend) ================= */
++    async function cargarHorarios() {
++        const { servicioSeleccionado: s, empleadoSeleccionado: e, diaSeleccionado: fecha } = estado;
++        if (!s || !e || !fecha) {
++            pintarHorarios();
++            return;
++        }
++
++        const consulta = ++estado.consultaHorarios;
++        el.timeSlots.innerHTML = `<p class="mensaje">Buscando horarios libres…</p>`;
++
++        try {
++            const url = `${API_DISPONIBILIDAD}?empleado_id=${e.id_empleados}&servicio_id=${s.id_servicios}&fecha=${fecha}`;
++            const respuesta = await fetch(url, { headers: { ...cabeceraAutorizacion() } });
++            const cuerpo = await respuesta.json().catch(() => ({}));
++            if (consulta !== estado.consultaHorarios) return;   // llegó una respuesta más nueva
++
++            if (!respuesta.ok) throw new Error(cuerpo.message || "No se pudieron cargar los horarios");
++
++            if (estado.horaSeleccionada && !cuerpo.horarios.includes(estado.horaSeleccionada)) {
++                estado.horaSeleccionada = null;
++                actualizarResumen();
++            }
++            pintarHorarios(cuerpo.horarios);
++        } catch (err) {
++            if (consulta !== estado.consultaHorarios) return;
++            console.error("Error cargando horarios:", err);
++            el.timeSlots.innerHTML = `<p class="mensaje">${escapar(err.message)}</p>`;
++        }
+     }
+ 
+-    /* ================= HORARIOS ================= */
+-    function pintarHorarios() {
+-        el.timeSlots.innerHTML = HORARIOS.map(h => `
+-            <div class="time-slot" data-hora="${h}">${formatoHora12(h)}</div>
++    function pintarHorarios(horarios) {
++        if (!horarios) {
++            el.timeSlots.innerHTML = `<p class="mensaje">Elegí servicio, profesional y día para ver los horarios libres.</p>`;
++            return;
++        }
++        if (horarios.length === 0) {
++            el.timeSlots.innerHTML = `<p class="mensaje">No hay horarios libres ese día. Probá con otra fecha u otro profesional.</p>`;
++            return;
++        }
++        el.timeSlots.innerHTML = horarios.map(h => `
++            <div class="time-slot${h === estado.horaSeleccionada ? " selected" : ""}" data-hora="${h}" role="button" tabindex="0">${formatoHora12(h)}</div>
+         `).join("");
+-        el.timeSlots.addEventListener("click", onSeleccionarHorario);
+     }
+ 
+     function onSeleccionarHorario(ev) {
+@@ -197,19 +248,25 @@
+         actualizarResumen();
+     }
+ 
+-    /* ================= RESUMEN + ENVÍO ================= */
++    /* ================= RESUMEN + STEPPER ================= */
+     function actualizarResumen() {
+-        el.resumenServicio.textContent = estado.servicioSeleccionado ? estado.servicioSeleccionado.nombre : "-";
+-        el.resumenProfesional.textContent = estado.empleadoSeleccionado ? estado.empleadoSeleccionado.nombre : "-";
+-        el.resumenFecha.textContent = estado.diaSeleccionado ? formatoFechaCorta(estado.diaSeleccionado) : "-";
+-        el.resumenHora.textContent = estado.horaSeleccionada ? formatoHora12(estado.horaSeleccionada) : "-";
+-        el.resumenPrecio.textContent = estado.servicioSeleccionado ? formatoMoneda(estado.servicioSeleccionado.precio) : "-";
+-    }
+-
+-    function activarBotonContinuar() {
+-        el.btnContinuar.addEventListener("click", confirmarReserva);
++        const { servicioSeleccionado: s, empleadoSeleccionado: e, diaSeleccionado: d, horaSeleccionada: h } = estado;
++        el.resumenServicio.textContent = s ? s.nombre : "-";
++        el.resumenProfesional.textContent = e ? e.nombre : "-";
++        el.resumenFecha.textContent = d ? formatoFechaCorta(d) : "-";
++        el.resumenHora.textContent = h ? formatoHora12(h) : "-";
++        el.resumenPrecio.textContent = s ? formatoMoneda(s.precio) : "-";
++
++        const hechos = [!!s, !!e, !!(d && h)];
++        el.stepperSteps.forEach((paso, i) => {
++            const hecho = i < 3 ? hechos[i] : false;
++            const actual = !hecho && hechos.slice(0, i).every(Boolean);
++            paso.classList.toggle("done", hecho);
++            paso.classList.toggle("current", actual);
++        });
+     }
+ 
++    /* ================= ENVÍO ================= */
+     async function confirmarReserva() {
+         if (estado.enviando) return;
+         limpiarMensaje();
+@@ -219,14 +276,11 @@
+         if (!estado.diaSeleccionado) return mostrarMensaje("Elegí una fecha para continuar.", "error");
+         if (!estado.horaSeleccionada) return mostrarMensaje("Elegí un horario para continuar.", "error");
+ 
+-        const fechaIso = construirFechaISO(estado.diaSeleccionado, estado.horaSeleccionada);
+-
+-        const turno = {
+-            cliente_id: CLIENTE_ID,
++        const datos = {
+             empleado_id: estado.empleadoSeleccionado.id_empleados,
+             servicio_id: estado.servicioSeleccionado.id_servicios,
+-            fecha: fechaIso,
+-            estado: "pendiente",
++            fecha: estado.diaSeleccionado,
++            hora: estado.horaSeleccionada,
+         };
+ 
+         try {
+@@ -234,36 +288,58 @@
+             el.btnContinuar.disabled = true;
+             el.btnContinuar.textContent = "Reservando…";
+ 
+-            const respuesta = await postDatos(API_TURNOS, turno);
+-            if (!respuesta.ok) throw new Error("El servidor rechazó la reserva");
+-
+-            marcarStepperCompleto();
+-            mostrarMensaje("¡Turno reservado con éxito! Te esperamos.", "exito");
++            const respuesta = await fetch(API_MIS_TURNOS, {
++                method: "POST",
++                headers: { "Content-Type": "application/json", ...cabeceraAutorizacion() },
++                body: JSON.stringify(datos),
++            });
++            const cuerpo = await respuesta.json().catch(() => ({}));
++
++            if (!respuesta.ok) {
++                // Si el horario se ocupó mientras elegía, se actualiza la lista
++                if (cuerpo.codigo === "HORARIO_NO_DISPONIBLE") {
++                    estado.horaSeleccionada = null;
++                    actualizarResumen();
++                    cargarHorarios();
++                }
++                throw new Error(cuerpo.message || "No se pudo reservar el turno. Probá de nuevo.");
++            }
++
++            el.stepperSteps.forEach(paso => { paso.classList.remove("current"); paso.classList.add("done"); });
++            mostrarMensaje("¡Turno reservado! Te llevamos a Mis turnos…", "exito");
+             el.btnContinuar.textContent = "Turno reservado ✓";
+ 
++            // Aviso que muestra "Mis turnos" al llegar
++            sessionStorage.setItem(AVISO_MIS_TURNOS, JSON.stringify({
++                id_turnos: cuerpo.turno?.id_turnos,
++                mensaje: cuerpo.mensaje,
++            }));
++            setTimeout(irAMisTurnos, 900);
++
+         } catch (err) {
+             console.error("Error creando el turno:", err);
+-            mostrarMensaje("No se pudo reservar el turno. Probá de nuevo en unos segundos.", "error");
++            mostrarMensaje(err.message, "error");
+             el.btnContinuar.disabled = false;
+-            el.btnContinuar.textContent = "Continuar a confirmación";
++            el.btnContinuar.textContent = "Confirmar turno";
+         } finally {
+             estado.enviando = false;
+         }
+     }
+ 
+-    function marcarStepperCompleto() {
+-        el.stepperSteps.forEach(paso => {
+-            paso.classList.remove("current");
+-            paso.classList.add("done");
+-        });
++    // Usa el link del menú lateral para navegar sin recargar (comun-del-panel.js)
++    function irAMisTurnos() {
++        const link = [...document.querySelectorAll(".sidebar-menu a")]
++            .find(a => new URL(a.href).pathname.endsWith("/mis-turnos/mis-turnos.html"));
++        if (link) link.click();
++        else window.location.href = new URL("../mis-turnos/mis-turnos.html", location.href).href;
+     }
+ 
+     /* ================= HELPERS ================= */
+-    function construirFechaISO(fecha, hora) {
++    function claveFecha(fecha) {
+         const yyyy = fecha.getFullYear();
+         const mm = String(fecha.getMonth() + 1).padStart(2, "0");
+         const dd = String(fecha.getDate()).padStart(2, "0");
+-        return `${yyyy}-${mm}-${dd}T${hora}`;
++        return `${yyyy}-${mm}-${dd}`;
+     }
+ 
+     function formatoHora12(hora24) {
+@@ -273,13 +349,14 @@
+         return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${periodo}`;
+     }
+ 
+-    function formatoFechaCorta(fecha) {
+-        const texto = fecha.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" });
++    function formatoFechaCorta(clave) {
++        const [a, m, d] = clave.split("-").map(Number);
++        const texto = new Date(a, m - 1, d).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" });
+         return texto.charAt(0).toUpperCase() + texto.slice(1);
+     }
+ 
+     function formatoMoneda(valor) {
+-        return "$" + Math.round(valor || 0).toLocaleString("es-AR");
++        return "$" + Math.round(Number(valor) || 0).toLocaleString("es-AR");
+     }
+ 
+     function iniciales(nombre) {
+@@ -287,6 +364,10 @@
+         return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0].toUpperCase()).join("");
+     }
+ 
++    function escapar(texto) {
++        return String(texto ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
++    }
++
+     function mostrarMensaje(texto, tipo) {
+         el.mensaje.textContent = texto;
+         el.mensaje.style.color = tipo === "error" ? "var(--danger)" : "var(--success)";
+@@ -295,4 +376,4 @@
+     function limpiarMensaje() {
+         el.mensaje.textContent = "";
+     }
+-})();
+\ No newline at end of file
++})();
+diff --git a/frontend/global/js/configuracion-api.js b/frontend/global/js/configuracion-api.js
+index cbc64fe..8c87f75 100644
+--- a/frontend/global/js/configuracion-api.js
++++ b/frontend/global/js/configuracion-api.js
+@@ -26,6 +26,10 @@ export const API_CUENTA_PERFIL     = `${API_BASE}/cuenta/perfil`;
+ export const API_CUENTA_CONTRASENA = `${API_BASE}/cuenta/contrasena`;
+ export const API_CUENTA_FOTO       = `${API_BASE}/cuenta/foto`;
+ 
++// Turnos del cliente logueado (reservar, ver los suyos, horarios libres)
++export const API_MIS_TURNOS        = `${API_BASE}/mis-turnos`;
++export const API_DISPONIBILIDAD    = `${API_BASE}/mis-turnos/disponibilidad`;
++
+ // Registro con Google
+ export const API_REGISTRO_GOOGLE_VERIFICAR = `${API_BASE}/registro/google/verificar`;
+ export const API_REGISTRO_GOOGLE           = `${API_BASE}/registro/google`;

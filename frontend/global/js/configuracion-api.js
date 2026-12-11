@@ -26,6 +26,10 @@ export const API_CUENTA_PERFIL     = `${API_BASE}/cuenta/perfil`;
 export const API_CUENTA_CONTRASENA = `${API_BASE}/cuenta/contrasena`;
 export const API_CUENTA_FOTO       = `${API_BASE}/cuenta/foto`;
 
+// Turnos del cliente logueado (reservar, ver los suyos, horarios libres)
+export const API_MIS_TURNOS        = `${API_BASE}/mis-turnos`;
+export const API_DISPONIBILIDAD    = `${API_BASE}/mis-turnos/disponibilidad`;
+
 // Registro con Google
 export const API_REGISTRO_GOOGLE_VERIFICAR = `${API_BASE}/registro/google/verificar`;
 export const API_REGISTRO_GOOGLE           = `${API_BASE}/registro/google`;

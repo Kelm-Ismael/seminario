@@ -42,6 +42,7 @@ import cors from "cors";
 import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
 import cuentaClienteRutas from "./casos-de-uso/CU-03-cuenta-cliente/interfaces/rutas/cuenta-cliente.rutas.ts";
+import turnosClienteRutas from "./casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
 // Pendientes de migrar a casos de uso
 import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
 import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
@@ -61,6 +62,7 @@ app.use(express.static(FRONTEND_DIR));
 app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
 app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
 app.use(cuentaClienteRutas);            // /cuenta/perfil, /cuenta/contrasena, /cuenta/foto
+app.use(turnosClienteRutas);            // /mis-turnos, /mis-turnos/disponibilidad (cliente logueado)
 app.use("/turnos", turnoRoutes);         // /turnos
 app.use("/servicios", servicioRoutes);   // /servicios
 app.use("/empleados", empleadoRoutes);   // /empleados

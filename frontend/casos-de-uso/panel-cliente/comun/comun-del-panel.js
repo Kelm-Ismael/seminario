@@ -19,6 +19,12 @@
     import(MENU)
         .then(({ iniciarMenuUsuario }) => iniciarMenuUsuario())
         .catch((error) => console.error("No se pudo cargar el menú de usuario:", error));
+
+    // Menú hamburguesa para celular: ver menu-lateral.js
+    const MENU_LATERAL = new URL("./menu-lateral.js", document.currentScript.src).href;
+    import(MENU_LATERAL)
+        .then(({ iniciarMenuLateral }) => iniciarMenuLateral())
+        .catch((error) => console.error("No se pudo cargar el menú lateral:", error));
 })();
 // Mantiene el sidebar y el topbar fijos: al navegar entre secciones,
 // hace fetch de la página destino y reemplaza solo el contenido

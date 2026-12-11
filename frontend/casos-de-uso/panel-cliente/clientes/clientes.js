@@ -1,13 +1,10 @@
 (async function () {
-    const { getDatos } = await import("../../../global/js/peticiones-api.js");
-    const { API_TURNOS, API_SERVICIOS, API_EMPLEADOS, API_CLIENTES } = await import("../../../global/js/configuracion-api.js");
-
     const { obtenerSesion } = await import("../../../global/js/sesion.js");
 
     // CU-02: el cliente logueado (comun-del-panel.js ya redirige al login si no hay sesión)
     const sesion = obtenerSesion();
     if (!sesion) return;
-    const CLIENTE_ID = sesion.cliente.id_cliente;
+    const ZONA = "America/Argentina/Buenos_Aires";
 
     const el = {
         saludoTitulo: document.getElementById("saludoTitulo"),
@@ -23,21 +20,15 @@
     pintarSaludo(null);
 
     try {
-        const [turnos, servicios, empleados, clientes] = await Promise.all([
-            getDatos(API_TURNOS),
-            getDatos(API_SERVICIOS),
-            getDatos(API_EMPLEADOS),
-            getDatos(API_CLIENTES),
-        ]);
+        // Turnos del cliente logueado, con servicio y profesional ya incluidos
+        const { API_MIS_TURNOS } = await import("../../../global/js/configuracion-api.js");
+        const { cabeceraAutorizacion } = await import("../../../global/js/sesion.js");
+        const respuesta = await fetch(API_MIS_TURNOS, { headers: { ...cabeceraAutorizacion() } });
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+        const turnosCliente = await respuesta.json();
 
-        const cliente = clientes.find(c => c.id_clientes === CLIENTE_ID);
-        const serviciosPorId = indexarPorId(servicios, "id_servicios");
-        const empleadosPorId = indexarPorId(empleados, "id_empleados");
-        const turnosCliente = turnos.filter(t => t.cliente_id === CLIENTE_ID);
-
-        pintarSaludo(cliente);
-        pintarProximoTurno(turnosCliente, serviciosPorId, empleadosPorId);
-        pintarHistorialReciente(turnosCliente, serviciosPorId, empleadosPorId);
+        pintarProximoTurno(turnosCliente);
+        pintarHistorialReciente(turnosCliente);
 
     } catch (err) {
         console.error("Error cargando el inicio del cliente:", err);
@@ -51,10 +42,10 @@
         el.saludoTitulo.textContent = `Hola, ${nombre} 👋`;
     }
 
-    function pintarProximoTurno(turnosCliente, serviciosPorId, empleadosPorId) {
+    function pintarProximoTurno(turnosCliente) {
         const ahora = new Date();
         const proximo = turnosCliente
-            .filter(t => new Date(t.fecha) >= ahora && t.estado !== "cancelado")
+            .filter(t => new Date(t.fecha) >= ahora && t.estado !== "cancelado" && t.estado !== "finalizado")
             .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))[0];
 
         if (!proximo) {
@@ -62,8 +53,6 @@
             return;
         }
 
-        const servicio = serviciosPorId[proximo.servicio_id];
-        const empleado = empleadosPorId[proximo.empleado_id];
         const fecha = new Date(proximo.fecha);
 
         el.proximoTurnoBox.innerHTML = `
@@ -72,13 +61,13 @@
             </div>
             <div class="turno-info">
                 <h4>${formatoFechaLarga(fecha)}</h4>
-                <p>${servicio ? servicio.nombre : "Servicio sin datos"}</p>
-                <p>${empleado ? empleado.nombre : "Profesional sin datos"}</p>
+                <p>${proximo.servicio_nombre}</p>
+                <p>${proximo.empleado_nombre}</p>
             </div>
         `;
     }
 
-    function pintarHistorialReciente(turnosCliente, serviciosPorId, empleadosPorId) {
+    function pintarHistorialReciente(turnosCliente) {
         const recientes = [...turnosCliente]
             .filter(t => t.estado === "finalizado" || t.estado === "cancelado")
             .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
@@ -90,32 +79,24 @@
         }
 
         el.historialTbody.innerHTML = recientes.map(t => {
-            const servicio = serviciosPorId[t.servicio_id];
-            const empleado = empleadosPorId[t.empleado_id];
             const badge = badgeInfo(t.estado);
-            const fecha = new Date(t.fecha).toLocaleDateString("es-AR");
+            const fecha = new Date(t.fecha).toLocaleDateString("es-AR", { timeZone: ZONA });
 
             return `
             <tr>
                 <td class="persona">
-                    <div class="avatar-initials avatar-xs">${iniciales(empleado ? empleado.nombre : "??")}</div>
-                    ${servicio ? servicio.nombre : "Servicio sin datos"}
+                    <div class="avatar-initials avatar-xs">${iniciales(t.empleado_nombre)}</div>
+                    ${t.servicio_nombre}
                 </td>
-                <td>${empleado ? empleado.nombre : "-"}</td>
+                <td>${t.empleado_nombre}</td>
                 <td>${fecha}</td>
-                <td>${servicio ? formatoMoneda(servicio.precio) : "-"}</td>
+                <td>${formatoMoneda(t.precio)}</td>
                 <td><span class="badge ${badge.clase}">${badge.texto}</span></td>
             </tr>`;
         }).join("");
     }
 
     /* -------- helpers -------- */
-    function indexarPorId(lista, campoId) {
-        const mapa = {};
-        for (const item of lista) mapa[item[campoId]] = item;
-        return mapa;
-    }
-
     function iniciales(nombre) {
         if (!nombre) return "??";
         return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0].toUpperCase()).join("");
@@ -126,11 +107,11 @@
     }
 
     function formatoHora12(fecha) {
-        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+        return fecha.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: ZONA }) + " hs";
     }
 
     function formatoFechaLarga(fecha) {
-        const texto = fecha.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+        const texto = fecha.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: ZONA });
         return texto.charAt(0).toUpperCase() + texto.slice(1);
     }
 
@@ -139,7 +120,7 @@
             finalizado: { texto: "Completado", clase: "badge-completado" },
             cancelado: { texto: "Cancelado", clase: "badge-cancelado" },
             confirmado: { texto: "Confirmado", clase: "badge-confirmado" },
-            pendiente: { texto: "Pendiente", clase: "badge-pendiente" },
+            pendiente: { texto: "Reservado", clase: "badge-pendiente" },
         };
         return mapa[estado] || { texto: estado, clase: "" };
     }
