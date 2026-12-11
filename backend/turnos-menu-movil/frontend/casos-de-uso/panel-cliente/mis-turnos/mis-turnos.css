@@ -1,0 +1,67 @@
+/* Estilos propios de mis-turnos.html. */
+
+/* ----- Aviso al llegar desde "Reservar turno" ----- */
+.aviso-turno {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--success-bg, #d4edda);
+    border: 1px solid rgba(22, 163, 74, .25);
+    border-radius: var(--radius-md, 12px);
+    color: var(--dark);
+    animation: aviso-entrar .35s ease;
+}
+
+.aviso-turno strong {
+    color: var(--success, #16a34a);
+}
+
+.aviso-turno p {
+    margin: 2px 0 0;
+    font-size: var(--font-xs, 12px);
+    color: var(--dark);
+}
+
+.aviso-turno-icono {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--success, #16a34a);
+    color: #fff;
+    font-weight: 700;
+}
+
+.aviso-turno-cerrar,
+.aviso-turno-cerrar:hover {
+    margin-left: auto;
+    padding: 0 4px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Turno recién reservado */
+.turno-item.turno-nuevo {
+    border-radius: var(--radius-md, 12px);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(184, 138, 42, .18);
+}
+
+.link-reservar {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+@keyframes aviso-entrar {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}

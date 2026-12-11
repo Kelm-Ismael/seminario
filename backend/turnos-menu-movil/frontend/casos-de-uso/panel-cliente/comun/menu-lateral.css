@@ -1,0 +1,137 @@
+/* ==========================================================
+   Menú hamburguesa del panel cliente (celular y tablet).
+   En pantallas de hasta 900px el menú lateral (#sidebar) queda
+   oculto (estilos-paneles.css) y se abre con este botón como
+   un cajón desde la izquierda. Lógica en menu-lateral.js.
+========================================================== */
+
+.menu-lateral-toggle {
+    display: none;
+}
+
+@media (max-width: 900px) {
+
+    /* Botón: mismo estilo que el de la página web (inicio.css) */
+    .panel-topbar .menu-lateral-toggle,
+    .panel-topbar .menu-lateral-toggle:hover {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+        padding: 10px 14px;
+        background: var(--section);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--dark);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: none;
+    }
+
+    .panel-topbar .menu-lateral-toggle:hover {
+        border-color: var(--primary);
+    }
+
+    .menu-lateral-icono {
+        position: relative;
+        width: 22px;
+        height: 16px;
+    }
+
+    .menu-lateral-icono span {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform .3s, opacity .2s, top .3s;
+    }
+
+    .menu-lateral-icono span:nth-child(1) { top: 0; }
+    .menu-lateral-icono span:nth-child(2) { top: 7px; }
+    .menu-lateral-icono span:nth-child(3) { top: 14px; }
+
+    /* Abierto: ☰ pasa a ✕ */
+    body.menu-lateral-abierto .panel-topbar .menu-lateral-toggle {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+    }
+
+    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(2) { opacity: 0; }
+    body.menu-lateral-abierto .menu-lateral-icono span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+
+    /* Barra superior: [☰]  ...  [🔔 avatar] y debajo el saludo */
+    .panel-topbar {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        row-gap: 16px;
+        padding: 16px 16px 0;
+    }
+
+    .panel-topbar .menu-lateral-toggle {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .panel-topbar .panel-topbar-actions {
+        grid-column: 3;
+        grid-row: 1;
+        width: auto;
+        margin: 0;
+        justify-self: end;
+    }
+
+    .panel-topbar .panel-greeting {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    /* Cajón */
+    #sidebar {
+        width: min(280px, 85vw);
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+        box-shadow: 0 0 40px rgba(0, 0, 0, .18);
+        z-index: 1500;
+    }
+
+    /* Fondo oscuro detrás del cajón */
+    .menu-lateral-fondo {
+        position: fixed;
+        inset: 0;
+        z-index: 1400;
+        background: rgba(30, 42, 39, .45);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .25s, visibility 0s linear .25s;
+    }
+
+    body.menu-lateral-abierto .menu-lateral-fondo {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .25s, visibility 0s;
+    }
+
+    /* Con el cajón abierto no se desplaza la página de atrás */
+    body.menu-lateral-abierto {
+        overflow: hidden;
+    }
+
+    .panel-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .menu-lateral-toggle .menu-lateral-texto {
+        display: none;
+    }
+}
