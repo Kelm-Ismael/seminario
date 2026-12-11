@@ -41,9 +41,7 @@ import cors from "cors";
 // Casos de uso
 import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
-import cuentaClienteRutas from "./casos-de-uso/cuenta-cliente/interfaces/rutas/cuenta-cliente.rutas.ts";
-
-
+import cuentaClienteRutas from "./casos-de-uso/CU-03-cuenta-cliente/interfaces/rutas/cuenta-cliente.rutas.ts";
 // Pendientes de migrar a casos de uso
 import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
 import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
