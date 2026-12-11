@@ -1,0 +1,336 @@
+/* ==========================================================
+   Menú de usuario del panel cliente + modales de cuenta
+   (foto de perfil y cambio de contraseña).
+   Los estilos base del desplegable (.panel-user, .user-dropdown,
+   .user-dropdown-item, .user-avatar-img) están en estilos-paneles.css.
+========================================================== */
+
+.panel-user {
+    padding: 4px 8px 4px 4px;
+    border-radius: var(--radius-full, 999px);
+    transition: background .2s ease;
+    user-select: none;
+}
+
+.panel-user:hover,
+.panel-user:focus-visible {
+    background: var(--card);
+    outline: none;
+}
+
+.panel-user .avatar-wrap {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+.panel-user .avatar-wrap .user-avatar-img,
+.panel-user .avatar-wrap .avatar-initials {
+    position: absolute;
+    inset: 0;
+}
+
+/* estilos-paneles.css le pone display:block a .user-avatar-img y eso le gana a [hidden] */
+.panel-user .avatar-wrap .user-avatar-img[hidden],
+.perfil-avatar-img[hidden] {
+    display: none;
+}
+
+.user-dropdown {
+    min-width: 240px;
+    cursor: default;
+}
+
+.user-dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.user-dropdown-header strong {
+    font-size: var(--font-sm, 14px);
+    color: var(--dark);
+}
+
+.panel-user .user-dropdown-header span {
+    font-size: var(--font-xs, 12px);
+    color: var(--muted);
+    word-break: break-all;
+}
+
+/* Se pisan los estilos globales de "button" (fondo, centrado, padding) */
+.user-dropdown .user-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    font-family: inherit;
+    font-size: var(--font-sm, 14px);
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    color: var(--dark);
+    box-shadow: none;
+    transform: none;
+}
+
+.user-dropdown .user-dropdown-item:hover {
+    background: var(--card);
+    color: var(--dark);
+}
+
+.user-dropdown .user-dropdown-item.danger,
+.user-dropdown .user-dropdown-item.danger:hover {
+    color: var(--danger);
+}
+
+.user-dropdown .user-dropdown-item.danger:hover {
+    background: #f8d7da;
+}
+
+.user-dropdown-item .icono {
+    width: 18px;
+    text-align: center;
+}
+
+.user-dropdown-separador {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--border);
+}
+
+/* ---------------- Modales ---------------- */
+
+.cuenta-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(30, 42, 39, .45);
+}
+
+.cuenta-modal.abierto {
+    display: flex;
+}
+
+.cuenta-modal-caja {
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--section);
+    border-radius: var(--radius-lg, 18px);
+    box-shadow: var(--shadow-md, 0 8px 20px rgba(0,0,0,.3));
+}
+
+.cuenta-modal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.cuenta-modal-cabecera h3 {
+    margin: 0;
+    font-size: var(--font-md, 16px);
+    color: var(--dark);
+}
+
+.cuenta-modal-cerrar,
+.cuenta-modal-cerrar:hover {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.cuenta-modal-cerrar:hover {
+    color: var(--dark);
+}
+
+.cuenta-modal-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.cuenta-modal-acciones .btn-texto,
+.cuenta-modal-acciones .btn-texto:hover {
+    background: none;
+    border: none;
+    color: var(--muted);
+    margin-right: auto;
+    padding: 10px 4px;
+}
+
+.cuenta-modal-acciones .btn-texto.danger {
+    color: var(--danger);
+}
+
+.cuenta-modal-acciones .btn-texto:disabled {
+    visibility: hidden;
+}
+
+.cuenta-modal-acciones button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* Mensajes dentro del modal */
+.cuenta-mensaje {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm, 8px);
+    font-size: var(--font-xs, 12px);
+}
+
+.cuenta-mensaje.error {
+    display: block;
+    background: #f8d7da;
+    color: var(--danger);
+}
+
+.cuenta-mensaje.ok {
+    display: block;
+    background: var(--success-bg, #d4edda);
+    color: var(--success, #16a34a);
+}
+
+/* ----- Foto de perfil ----- */
+.foto-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.foto-preview-circulo {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    font-weight: 700;
+}
+
+.foto-preview-circulo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.foto-ayuda {
+    margin: 0;
+    font-size: var(--font-xs, 12px);
+    color: var(--muted);
+    text-align: center;
+}
+
+/* ----- Cambio de contraseña ----- */
+.cuenta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.cuenta-campo label {
+    font-size: var(--font-xs, 12px);
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.cuenta-input-wrap {
+    position: relative;
+}
+
+.cuenta-input-wrap input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 42px 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 8px);
+    font-size: var(--font-sm, 14px);
+    background: #fff;
+}
+
+.cuenta-input-wrap input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.cuenta-ojo,
+.cuenta-ojo:hover {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.cuenta-requisitos {
+    list-style: none;
+    margin: -4px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.cuenta-requisitos li::before {
+    content: "○ ";
+}
+
+.cuenta-requisitos li.cumple {
+    color: var(--success, #16a34a);
+}
+
+.cuenta-requisitos li.cumple::before {
+    content: "● ";
+}
+
+.cuenta-aviso {
+    margin: 0;
+    font-size: var(--font-sm, 14px);
+    color: var(--dark);
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .panel-user > #nombreUsuario {
+        display: none;
+    }
+}

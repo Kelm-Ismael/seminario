@@ -14,14 +14,11 @@
         return;
     }
 
-    // "Cerrar sesión": borra la sesión y vuelve al inicio
-    document.addEventListener("click", (e) => {
-        const boton = e.target.closest(".btn-logout");
-        if (!boton) return;
-        e.preventDefault();
-        localStorage.removeItem("sesionCliente");
-        window.location.href = boton.getAttribute("href") || "/index.html";
-    });
+    // Menú de usuario (Mi perfil, foto, contraseña, cerrar sesión): ver menu-usuario.js
+    const MENU = new URL("./menu-usuario.js", document.currentScript.src).href;
+    import(MENU)
+        .then(({ iniciarMenuUsuario }) => iniciarMenuUsuario())
+        .catch((error) => console.error("No se pudo cargar el menú de usuario:", error));
 })();
 // Mantiene el sidebar y el topbar fijos: al navegar entre secciones,
 // hace fetch de la página destino y reemplaza solo el contenido

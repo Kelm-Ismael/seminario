@@ -21,6 +21,11 @@ export const API_LOGIN        = `${API_BASE}/login`;
 export const API_LOGIN_GOOGLE = `${API_BASE}/login/google`;
 export const API_SESION       = `${API_BASE}/sesion`;
 
+// Cuenta del cliente (menú de usuario del panel cliente)
+export const API_CUENTA_PERFIL     = `${API_BASE}/cuenta/perfil`;
+export const API_CUENTA_CONTRASENA = `${API_BASE}/cuenta/contrasena`;
+export const API_CUENTA_FOTO       = `${API_BASE}/cuenta/foto`;
+
 // Registro con Google
 export const API_REGISTRO_GOOGLE_VERIFICAR = `${API_BASE}/registro/google/verificar`;
 export const API_REGISTRO_GOOGLE           = `${API_BASE}/registro/google`;

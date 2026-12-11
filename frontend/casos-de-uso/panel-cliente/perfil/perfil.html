@@ -70,12 +70,7 @@
                             <button class="link-editar">Editar</button>
                         </div>
 
-                        <!--
-                          nombre/email/teléfono existen en la tabla clientes.
-                          Fecha de nacimiento y género NO existen en el esquema
-                          actual, así que quedan fijos como "Sin registrar"
-                          en vez de inventar un dato falso.
-                        -->
+                        <!-- Datos de GET /cuenta/perfil. Género no existe en el esquema: queda "Sin registrar". -->
                         <div class="datos-lista">
                             <div class="dato-fila">
                                 <span class="label">Nombre completo</span>
@@ -91,7 +86,7 @@
                             </div>
                             <div class="dato-fila">
                                 <span class="label">Fecha de nacimiento</span>
-                                <span class="valor">Sin registrar</span>
+                                <span class="valor" id="datoFechaNacimiento">Cargando…</span>
                             </div>
                             <div class="dato-fila">
                                 <span class="label">Género</span>
@@ -135,8 +130,12 @@
 
                     <div class="card">
                         <h3>🔒 Seguridad</h3>
-                        <a href="#" class="chevron-item">
+                        <a href="#" class="chevron-item" data-accion="cambiar-contrasena">
                             Cambiar contraseña
+                            <span class="chevron">›</span>
+                        </a>
+                        <a href="#" class="chevron-item" data-accion="cerrar-sesion">
+                            Cerrar sesión
                             <span class="chevron">›</span>
                         </a>
                     </div>
@@ -145,9 +144,13 @@
 
                 <!-- Columna derecha -->
                 <div class="card perfil-destacado">
-                    <div class="avatar-initials avatar-md" id="perfilAvatar">--</div>
+                    <div class="perfil-avatar-wrap">
+                        <div class="avatar-initials avatar-md" id="perfilAvatar">--</div>
+                        <img id="perfilAvatarImg" class="perfil-avatar-img" alt="Foto de perfil" hidden>
+                    </div>
                     <h3 id="perfilNombre">Cargando…</h3>
                     <p>Cliente Premium</p>
+                    <button type="button" class="btn-outline btn-sm perfil-btn-foto" data-accion="cambiar-foto">📷 Cambiar foto</button>
 
                     <!-- Sin sistema de puntos/fidelidad en el backend: queda de muestra -->
                     <div class="progreso-nivel" style="width:100%;">

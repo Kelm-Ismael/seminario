@@ -10,3 +10,28 @@
     cursor: pointer;
 }
 .link-editar:hover { color: var(--primary-hover); }
+
+/* ----- Foto de perfil (la carga el menú de usuario: comun/menu-usuario.js) ----- */
+.perfil-avatar-wrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 16px;
+}
+
+.perfil-destacado .perfil-avatar-wrap .avatar-initials.avatar-md {
+    margin-bottom: 0;
+}
+
+.perfil-avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.perfil-btn-foto {
+    margin-bottom: 16px;
+}

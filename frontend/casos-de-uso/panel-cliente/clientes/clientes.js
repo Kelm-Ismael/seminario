@@ -11,8 +11,6 @@
 
     const el = {
         saludoTitulo: document.getElementById("saludoTitulo"),
-        avatarIniciales: document.getElementById("avatarIniciales"),
-        nombreUsuario: document.getElementById("nombreUsuario"),
         proximoTurnoBox: document.getElementById("proximoTurnoBox"),
         historialTbody: document.getElementById("historialTbody"),
     };
@@ -47,11 +45,10 @@
         el.historialTbody.innerHTML = `<tr><td colspan="5">No se pudo cargar el historial.</td></tr>`;
     }
 
+    // El avatar y el nombre del topbar los maneja el menú de usuario (comun/menu-usuario.js)
     function pintarSaludo(cliente) {
         const nombre = sesion.cliente.nombre || (cliente ? cliente.nombre : "Cliente");
         el.saludoTitulo.textContent = `Hola, ${nombre} 👋`;
-        el.nombreUsuario.textContent = nombre;
-        el.avatarIniciales.textContent = iniciales(nombre);
     }
 
     function pintarProximoTurno(turnosCliente, serviciosPorId, empleadosPorId) {
