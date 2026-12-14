@@ -2,7 +2,7 @@
 
 import { ErrorInicioSesion } from "../dominio/error-inicio-sesion.ts";
 import type { Sesion } from "../dominio/sesion.entidad.ts";
-import { buscarUsuarioPorEmail, buscarUsuarioPorId, reiniciarIntentos } from "../infraestructura/repositorios/usuario.repositorio.ts";
+import { buscarUsuarioPorEmail, buscarUsuarioPorId, registrarInicioSesionExitoso } from "../infraestructura/repositorios/usuario.repositorio.ts";
 import {
   buscarClientePorGoogleId,
   buscarClientePorId,
@@ -52,7 +52,7 @@ export const iniciarSesionGoogleCasoDeUso = async (idToken: unknown): Promise<Se
   }
 
   // 2g: se inicia la sesión y retorna al paso 6
-  await reiniciarIntentos(usuario.id_usuario);
+  await registrarInicioSesionExitoso(usuario.id_usuario);
   await registrarEventoAuditoria(cliente.id_cliente, "inicio_sesion_google");
 
   return crearSesion(usuario, cliente);

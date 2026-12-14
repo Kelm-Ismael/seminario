@@ -8,7 +8,7 @@ import type { ContenidoToken } from "../../dominio/sesion.entidad.ts";
 
 const responderError = (res: Response, error: unknown, mensajeGenerico: string) => {
   if (error instanceof ErrorInicioSesion) {
-    res.status(error.estadoHttp).json({ codigo: error.codigo, message: error.message });
+    res.status(error.estadoHttp).json({ codigo: error.codigo, message: error.message, ...error.datos });
     return;
   }
   console.error(error);

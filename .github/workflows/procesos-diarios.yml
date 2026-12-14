@@ -1,0 +1,27 @@
+# Procesos diarios del backend (aviso de inactividad; más adelante, recordatorio de turnos).
+# Render en el plan gratis duerme el servidor, y mientras duerme el cron interno no corre.
+# Este workflow lo despierta y le pide que ejecute los procesos una vez por día.
+#
+# Configurar en GitHub → Settings → Secrets and variables → Actions → New repository secret:
+#   BACKEND_URL        https://seminario-yito.onrender.com   (sin "/" al final)
+#   PROCESOS_SECRETO   el mismo valor que la variable PROCESOS_SECRETO de Render
+name: Procesos diarios
+
+on:
+  schedule:
+    - cron: "0 12 * * *"      # 12:00 UTC = 09:00 en Argentina
+  workflow_dispatch:           # botón "Run workflow" para correrlo a mano
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Despertar el servidor y ejecutar los procesos diarios
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          PROCESOS_SECRETO: ${{ secrets.PROCESOS_SECRETO }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+               --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 \
+               -X POST "$BACKEND_URL/procesos-diarios/ejecutar" \
+               -H "Authorization: Bearer $PROCESOS_SECRETO"

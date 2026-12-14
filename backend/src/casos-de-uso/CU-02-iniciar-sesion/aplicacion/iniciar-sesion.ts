@@ -5,7 +5,7 @@ import type { Sesion } from "../dominio/sesion.entidad.ts";
 import {
   buscarUsuarioPorEmail,
   registrarIntentoFallido,
-  reiniciarIntentos
+  registrarInicioSesionExitoso
 } from "../infraestructura/repositorios/usuario.repositorio.ts";
 import { buscarClientePorId } from "../infraestructura/repositorios/cliente.repositorio.ts";
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
@@ -81,7 +81,7 @@ export const iniciarSesionCasoDeUso = async ({ email, password }: DatosLogin): P
   await comprobarEstadoCuenta(usuario);
 
   // Paso 6: se inicia la sesión
-  await reiniciarIntentos(usuario.id_usuario);
+  await registrarInicioSesionExitoso(usuario.id_usuario);
   await registrarEventoAuditoria(cliente.id_cliente, "inicio_sesion");
 
   return crearSesion(usuario, cliente);

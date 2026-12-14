@@ -3,6 +3,7 @@
 // Dentro del controlador, el cliente logueado queda en res.locals.sesion.
 import type { Request, Response, NextFunction } from "express";
 import { verificarTokenSesion } from "../../infraestructura/seguridad/token-sesion.util.ts";
+import { registrarActividadDiaria } from "../../infraestructura/repositorios/usuario.repositorio.ts";
 
 export const verificarSesion = (req: Request, res: Response, next: NextFunction) => {
   const cabecera = req.headers.authorization ?? "";
@@ -15,5 +16,11 @@ export const verificarSesion = (req: Request, res: Response, next: NextFunction)
   }
 
   res.locals.sesion = contenido;
+
+  // RN5: usar el panel cuenta como actividad (sin hacer esperar la respuesta)
+  registrarActividadDiaria(contenido.id_cliente).catch((error) =>
+    console.error("No se pudo registrar la actividad del cliente:", error)
+  );
+
   next();
 };

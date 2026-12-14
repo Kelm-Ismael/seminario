@@ -36,6 +36,10 @@ const mostrarError = (texto, link) => {
         const a = document.createElement("a");
         a.href = link.href;
         a.textContent = link.texto;
+        if (link.externo) {
+            a.target = "_blank";
+            a.rel = "noopener";
+        }
         mensaje.append(a);
     }
 };
@@ -74,6 +78,13 @@ const procesarRespuesta = async (respuesta, email) => {
         // FA1-2f.a: correo de Google sin cuenta → se sugiere registrarse
         case "GOOGLE_NO_REGISTRADO":
             mostrarError(cuerpo.message, { href: REGISTRO, texto: "Crear cuenta" });
+            break;
+
+        // 5f (RN5): cuenta Inactiva por no tener actividad → escribir a la peluquería
+        case "CUENTA_INACTIVA":
+            mostrarError(cuerpo.message, cuerpo.whatsapp
+                ? { href: cuerpo.whatsapp, texto: "Escribinos por WhatsApp", externo: true }
+                : null);
             break;
 
         // 4a, 5a, 5b, 5d, 5e, RN4, FA1-2f.b

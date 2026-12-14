@@ -10,6 +10,10 @@ curl -i -X POST http://localhost:3000/verificar-cuenta -H "Content-Type: applica
 
     registro
 curl -i -X POST http://localhost:3000/registro -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","password":"123456","nombre":"Test","apellido":"Prueba","fecha_nacimiento":"2000-01-01","celular":"+543794000000"}'
+
+curl -X POST "http://localhost:3000/procesos-diarios/ejecutar?forzar=1" -H "Authorization: Bearer TU_PROCESOS_SECRETO"
+Proceso diario: corre solo a las 09:00 si el servidor está prendido a esa hora. Para probarlo en cualquier momento, ejecutalo a mano:
+
 -----------------------------------------------------------
 sql para Limpiar datos en las tablas DB bksoft
 
