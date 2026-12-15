@@ -1,5 +1,6 @@
 
 import { pool } from "../../../../configuracion/db.ts";
+import { idEstadoToken, columnaEstadoToken } from "../../../../configuracion/catalogos.ts";
 import { TokenVerificacion } from "../../dominio/token-verificacion.entidad.ts";
 
 // Crea el token de verificación para un usuario recién registrado (24h de validez)
@@ -13,7 +14,7 @@ export const crearToken = async (
     `
     INSERT INTO tokens_verificacion (usuario_id, token_validacion, token_expira)
     VALUES ($1, $2, $3)
-    RETURNING *
+    RETURNING *, ${columnaEstadoToken()}
     `,
     [usuario_id, tokenValidacion, tokenExpira]
   );
@@ -26,8 +27,8 @@ export const buscarTokenActivoPorUsuario = async (usuario_id: number) => {
 
   const result = await pool.query<TokenVerificacion>(
     `
-    SELECT * FROM tokens_verificacion
-    WHERE usuario_id = $1 AND estado_token = 'activo'
+    SELECT *, ${columnaEstadoToken()} FROM tokens_verificacion
+    WHERE usuario_id = $1 AND id_estado_token = ${idEstadoToken("activo")}
     ORDER BY id_token DESC
     LIMIT 1
     `,
@@ -42,7 +43,7 @@ export const buscarUltimoTokenPorUsuario = async (usuario_id: number) => {
 
   const result = await pool.query<TokenVerificacion>(
     `
-    SELECT * FROM tokens_verificacion
+    SELECT *, ${columnaEstadoToken()} FROM tokens_verificacion
     WHERE usuario_id = $1
     ORDER BY id_token DESC
     LIMIT 1
@@ -61,7 +62,7 @@ export const registrarIntentoFallido = async (id_token: number) => {
     UPDATE tokens_verificacion
     SET intentos_fallidos = intentos_fallidos + 1
     WHERE id_token = $1
-    RETURNING *
+    RETURNING *, ${columnaEstadoToken()}
     `,
     [id_token]
   );
@@ -75,9 +76,9 @@ export const marcarTokenUtilizado = async (id_token: number) => {
   const result = await pool.query<TokenVerificacion>(
     `
     UPDATE tokens_verificacion
-    SET estado_token = 'utilizado'
+    SET id_estado_token = ${idEstadoToken("utilizado")}
     WHERE id_token = $1
-    RETURNING *
+    RETURNING *, ${columnaEstadoToken()}
     `,
     [id_token]
   );
@@ -91,9 +92,9 @@ export const invalidarToken = async (id_token: number) => {
   const result = await pool.query<TokenVerificacion>(
     `
     UPDATE tokens_verificacion
-    SET estado_token = 'expirado'
+    SET id_estado_token = ${idEstadoToken("expirado")}
     WHERE id_token = $1
-    RETURNING *
+    RETURNING *, ${columnaEstadoToken()}
     `,
     [id_token]
   );

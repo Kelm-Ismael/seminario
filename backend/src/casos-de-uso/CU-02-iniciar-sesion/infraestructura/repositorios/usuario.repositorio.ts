@@ -1,11 +1,12 @@
 import { pool } from "../../../../configuracion/db.ts";
 import { MESES_INACTIVIDAD } from "../../../../configuracion/env.ts";
+import { idEstadoCuenta, columnaEstadoCuenta } from "../../../../configuracion/catalogos.ts";
 import type { Usuario } from "../../dominio/usuario.entidad.ts";
 
 // El tiempo que falta del bloqueo se calcula en la base con NOW(), así no
 // importa si el servidor de Node y la base están en distinta zona horaria.
 // Lo mismo con la inactividad (RN5): se compara con NOW() en la base.
-const COLUMNAS = `*,
+const COLUMNAS = `*, ${columnaEstadoCuenta()},
   GREATEST(0, CEIL(EXTRACT(EPOCH FROM (bloqueado_hasta - NOW()))))::int AS segundos_bloqueo,
   (ultima_actividad < NOW() - make_interval(months => ${MESES_INACTIVIDAD})) AS inactiva_por_tiempo`;
 
@@ -70,7 +71,8 @@ export const registrarInicioSesionExitoso = async (id_usuario: number) => {
 // RN5: la cuenta superó el plazo sin actividad → pasa a Inactivo
 export const marcarInactivaPorInactividad = async (id_usuario: number) => {
   await pool.query(
-    `UPDATE usuarios SET estado_cuenta = 'inactivo' WHERE id_usuario = $1 AND estado_cuenta = 'activo'`,
+    `UPDATE usuarios SET id_estado_cuenta = ${idEstadoCuenta("inactivo")}
+     WHERE id_usuario = $1 AND id_estado_cuenta = ${idEstadoCuenta("activo")}`,
     [id_usuario]
   );
 };
@@ -80,7 +82,7 @@ export const registrarActividadDiaria = async (id_usuario: number) => {
   await pool.query(
     `UPDATE usuarios
      SET ultima_actividad = NOW(), aviso_inactividad_enviado = NULL
-     WHERE id_usuario = $1 AND estado_cuenta = 'activo'
+     WHERE id_usuario = $1 AND id_estado_cuenta = ${idEstadoCuenta("activo")}
        AND ultima_actividad < NOW() - INTERVAL '1 day'`,
     [id_usuario]
   );

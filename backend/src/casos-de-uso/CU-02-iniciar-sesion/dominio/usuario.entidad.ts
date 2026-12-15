@@ -1,12 +1,14 @@
 // Tipo de la entidad Usuario (tabla `usuarios`). Solo forma de los datos, sin lógica.
-export type EstadoCuenta = "pendiente" | "activo" | "inactivo" | "bloqueado";
+import type { EstadoCuenta } from "../../../configuracion/catalogos.ts";
+export type { EstadoCuenta };
 
 export interface Usuario {
   id_usuario: number;
   email: string;
   password_hash: string | null;      // NULL en cuentas creadas con Google (RN2)
   fecha_registro: Date;
-  estado_cuenta: EstadoCuenta;
+  id_estado_cuenta: number;          // número del estado (FK a estados_cuenta)
+  estado_cuenta: EstadoCuenta;       // nombre del estado (se obtiene del catálogo en la consulta)
   intentos_fallidos: number;         // RN4: intentos fallidos seguidos
   bloqueado_hasta: Date | null;      // RN4: fin del bloqueo temporal
   segundos_bloqueo: number;          // calculado en la consulta: segundos que faltan del bloqueo (0 = sin bloqueo)

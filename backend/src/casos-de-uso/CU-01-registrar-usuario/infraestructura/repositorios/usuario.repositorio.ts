@@ -1,19 +1,20 @@
 import { pool } from "../../../../configuracion/db.ts";
+import { idEstadoCuenta, columnaEstadoCuenta, type EstadoCuenta } from "../../../../configuracion/catalogos.ts";
 import { Usuario } from "../../dominio/usuario.entidad.ts";
 
 // Función  para crear un usuario
 export const crearUsuario = async (
   email: string,
   passwordHash: string | null,
-  estadoCuenta: string
+  estadoCuenta: EstadoCuenta
 ) => {
   const result = await pool.query<Usuario>(
     `
-    INSERT INTO usuarios (email, password_hash, estado_cuenta)
-    VALUES ($1, $2, $3)
-    RETURNING *
+    INSERT INTO usuarios (email, password_hash, id_estado_cuenta)
+    VALUES ($1, $2, ${idEstadoCuenta(estadoCuenta)})
+    RETURNING *, ${columnaEstadoCuenta()}
     `,
-    [email, passwordHash, estadoCuenta]
+    [email, passwordHash]
   );
 
   return result.rows[0];
@@ -22,7 +23,7 @@ export const crearUsuario = async (
 // Busca un usuario por email (Que NO est repetido)
 export const buscarUsuarioPorEmail = async (email: string) => {
   const result = await pool.query<Usuario>(
-    `SELECT * FROM usuarios WHERE email = $1`,
+    `SELECT *, ${columnaEstadoCuenta()} FROM usuarios WHERE email = $1`,
     [email]
   );
 
@@ -34,9 +35,9 @@ export const activarUsuario = async (id_usuario: number) => {
   const result = await pool.query<Usuario>(
     `
     UPDATE usuarios
-    SET estado_cuenta = 'activo'
+    SET id_estado_cuenta = ${idEstadoCuenta("activo")}
     WHERE id_usuario = $1
-    RETURNING *
+    RETURNING *, ${columnaEstadoCuenta()}
     `,
     [id_usuario]
   );
