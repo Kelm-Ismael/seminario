@@ -114,9 +114,11 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+ver errores con npx
+npx tsc --noEmit && echo "SIN ERRORES DE COMPILACION"
 
 Te devuelve un texto largo, de unos 96 caracteres. Copialo y no lo compartas: con él se firman las sesiones.
-
+--------------------------------- CU-01
 TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
 RESTART IDENTITY CASCADE;
 
@@ -125,6 +127,37 @@ SELECT * FROM usuarios;
 SELECT * FROM tokens_verificacion;
 SELECT * FROM log_auditoria;
 SELECT * FROM aceptaciones_terminos;
+------------------------------------ CU-01
+--------------------------------- CU-02
+-- Opción A: reiniciar el login SIN borrar cuentas
+UPDATE usuarios
+SET intentos_fallidos = 0,
+    bloqueado_hasta = NULL,
+    ultima_actividad = NOW(),
+    aviso_inactividad_enviado = NULL;
 
-ver errores con npx
-npx tsc --noEmit && echo "SIN ERRORES DE COMPILACION"
+DELETE FROM log_auditoria
+WHERE evento IN ('inicio_sesion', 'inicio_sesion_google', 'inicio_sesion_fallido',
+                 'inicio_sesion_cuenta_no_activa', 'bloqueo_temporal_login',
+                 'aviso_inactividad', 'bloqueo_por_inactividad', 'reactivacion_cuenta');
+
+-- Opción B: borrar todo (es el mismo TRUNCATE del CU-01)
+-- TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
+-- RESTART IDENTITY CASCADE;
+
+-- Consultas
+SELECT id_usuario, email, estado_cuenta, intentos_fallidos, bloqueado_hasta,
+       ultima_actividad, aviso_inactividad_enviado
+FROM usuarios;
+
+SELECT * FROM log_auditoria
+WHERE evento LIKE 'inicio_sesion%' OR evento LIKE '%bloqueo%'
+   OR evento IN ('aviso_inactividad', 'reactivacion_cuenta')
+ORDER BY fecha_evento DESC;
+
+-- Pruebas de inactividad (cambiá el email)
+-- Simular 7 meses sin actividad:
+-- UPDATE usuarios SET ultima_actividad = NOW() - INTERVAL '7 months' WHERE email = 'cliente@correo.com';
+-- Reactivar la cuenta:
+-- SELECT reactivar_cuenta('cliente@correo.com');
+------------------------------------ CU-02
