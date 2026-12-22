@@ -1,0 +1,147 @@
+================================================================
+ BK SOFT — COMANDOS Y SQL PARA PRUEBAS
+ (la instalación de dependencias está en "npm install.txt")
+================================================================
+
+----------------------------------------------------------------
+ 1. VERIFICAR EL BACKEND   (desde la carpeta backend)
+----------------------------------------------------------------
+npx tsc --noEmit && echo "SIN ERRORES DE COMPILACION"   -> controla errores de TypeScript
+npm test                                                -> pruebas automáticas con Jest (CU-02: 43 pruebas)
+npm run dev                                             -> levanta el servidor en http://localhost:3000
+
+
+----------------------------------------------------------------
+ 2. PÁGINAS EN EL NAVEGADOR   (con npm run dev corriendo)
+----------------------------------------------------------------
+Inicio ............... http://localhost:3000/index.html
+Registrarse (CU-01) .. http://localhost:3000/casos-de-uso/cu01-registrar-usuario/registro/registro.html
+Confirmar cuenta ..... http://localhost:3000/casos-de-uso/cu01-registrar-usuario/confirmar-cuenta/confirmar-cuenta.html
+Iniciar sesión (CU-02) http://localhost:3000/casos-de-uso/cu02-iniciar-sesion/login/login.html
+Panel del cliente .... http://localhost:3000/casos-de-uso/panel-cliente/clientes/clientes.html
+
+
+----------------------------------------------------------------
+ 3. PRUEBAS CON CURL   (Git Bash)
+----------------------------------------------------------------
+# CU-01 Registro
+curl -i -X POST http://localhost:3000/registro -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","password":"Clave1234","nombre":"Test","apellido":"Prueba","fecha_nacimiento":"2000-01-01","celular":"+543794000000"}'
+
+# CU-01 Reenviar código
+curl -i -X POST http://localhost:3000/reenviar-codigo -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com"}'
+
+# CU-01 Verificar cuenta
+curl -i -X POST http://localhost:3000/verificar-cuenta -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","codigo":"EL_CODIGO_QUE_TE_LLEGO"}'
+
+# CU-02 Iniciar sesión
+curl -i -X POST http://localhost:3000/login -H "Content-Type: application/json" -d '{"email":"tu-email-real@gmail.com","password":"Clave1234"}'
+
+# CU-02 Proceso diario (aviso y bloqueo por inactividad)
+# Corre solo a las 09:00 si el servidor está prendido. Para probarlo en cualquier momento:
+curl -X POST "http://localhost:3000/procesos-diarios/ejecutar?forzar=1" -H "Authorization: Bearer TU_PROCESOS_SECRETO"
+
+
+----------------------------------------------------------------
+ 4. GENERAR UNA CLAVE SECRETA  (SESION_SECRETO o PROCESOS_SECRETO del .env)
+----------------------------------------------------------------
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+Devuelve un texto de unos 96 caracteres. Copialo al .env y no lo compartas.
+
+
+================================================================
+ 5. SQL DE PRUEBAS   (base con catálogos de estados)
+    Estados de cuenta: 1 pendiente, 2 activo, 3 inactivo, 4 bloqueado
+    Estados de código: 1 activo, 2 expirado, 3 utilizado
+================================================================
+
+-------------------------------- CU-01 Registrarse
+-- Ver todo
+SELECT * FROM usuarios;
+SELECT * FROM clientes;
+SELECT * FROM tokens_verificacion;
+SELECT * FROM aceptaciones_terminos;
+SELECT * FROM log_auditoria;
+
+-- Cada usuario con su cliente y su estado (los id deberían coincidir)
+SELECT u.id_usuario, u.email, e.nombre AS estado, c.id_cliente, c.nombre, c.apellido
+FROM usuarios u
+JOIN estados_cuenta e USING (id_estado_cuenta)
+JOIN clientes c ON c.id_cliente = u.id_usuario
+ORDER BY u.id_usuario;
+
+-- Usuarios SIN fila en clientes (no debería haber ninguno)
+SELECT u.id_usuario, u.email, e.nombre AS estado
+FROM usuarios u
+JOIN estados_cuenta e USING (id_estado_cuenta)
+LEFT JOIN clientes c ON c.id_cliente = u.id_usuario
+WHERE c.id_cliente IS NULL;
+
+-- Clientes registrados con Google
+SELECT u.id_usuario, u.email, e.nombre AS estado, c.id_google_sso
+FROM usuarios u
+JOIN estados_cuenta e USING (id_estado_cuenta)
+JOIN clientes c ON c.id_cliente = u.id_usuario
+WHERE c.id_google_sso IS NOT NULL;
+
+-- Códigos de verificación con su estado (el más nuevo primero)
+SELECT t.id_token, u.email, t.token_validacion, e.nombre AS estado,
+       t.intentos_fallidos, t.token_expira
+FROM tokens_verificacion t
+JOIN usuarios u ON u.id_usuario = t.usuario_id
+JOIN estados_token e USING (id_estado_token)
+ORDER BY t.id_token DESC;
+-------------------------------- CU-01
+
+-------------------------------- CU-02 Iniciar sesión
+-- Estado del login de cada usuario
+SELECT u.id_usuario, u.email, e.nombre AS estado, u.intentos_fallidos, u.bloqueado_hasta,
+       u.ultima_actividad, u.aviso_inactividad_enviado
+FROM usuarios u
+JOIN estados_cuenta e USING (id_estado_cuenta)
+ORDER BY u.id_usuario;
+
+-- Eventos de inicio de sesión (el más nuevo primero)
+SELECT * FROM log_auditoria
+WHERE evento LIKE 'inicio_sesion%' OR evento LIKE '%bloqueo%'
+   OR evento IN ('aviso_inactividad', 'reactivacion_cuenta')
+ORDER BY fecha_evento DESC;
+
+-- Reiniciar el login SIN borrar cuentas
+UPDATE usuarios
+SET intentos_fallidos = 0, bloqueado_hasta = NULL,
+    ultima_actividad = NOW(), aviso_inactividad_enviado = NULL;
+
+DELETE FROM log_auditoria
+WHERE evento IN ('inicio_sesion', 'inicio_sesion_google', 'inicio_sesion_fallido',
+                 'inicio_sesion_cuenta_no_activa', 'bloqueo_temporal_login',
+                 'aviso_inactividad', 'bloqueo_por_inactividad', 'reactivacion_cuenta');
+
+-- Pruebas de estados (cambiá el email)
+-- 5c Cuenta pendiente:
+-- UPDATE usuarios SET id_estado_cuenta = 1 WHERE email = 'cliente@correo.com';
+-- 5d Cuenta bloqueada por el administrador:
+-- UPDATE usuarios SET id_estado_cuenta = 4 WHERE email = 'cliente@correo.com';
+-- Volver a activa:
+-- UPDATE usuarios SET id_estado_cuenta = 2 WHERE email = 'cliente@correo.com';
+
+-- Pruebas de inactividad (RN5)
+-- Simular 7 meses sin actividad (al iniciar sesión pasa a Inactivo):
+-- UPDATE usuarios SET ultima_actividad = NOW() - INTERVAL '7 months' WHERE email = 'cliente@correo.com';
+-- Simular que faltan menos de 30 días (el proceso diario manda el aviso por email):
+-- UPDATE usuarios SET ultima_actividad = NOW() - INTERVAL '5 months 10 days', aviso_inactividad_enviado = NULL
+-- WHERE email = 'cliente@correo.com';
+-- Reactivar la cuenta:
+-- SELECT reactivar_cuenta('cliente@correo.com');
+-------------------------------- CU-02
+
+-------------------------------- BORRAR TODOS LOS DATOS
+-- No borra los catálogos (estados_cuenta y estados_token).
+-- Con BEGIN podés revisar antes de confirmar:
+BEGIN;
+TRUNCATE TABLE aceptaciones_terminos, log_auditoria, tokens_verificacion, clientes, usuarios
+RESTART IDENTITY CASCADE;
+-- revisá que todo esté bien, y después:
+ROLLBACK;   -- deshace el borrado
+-- o
+-- COMMIT;  -- lo confirma, sin vuelta atrás
+--------------------------------
