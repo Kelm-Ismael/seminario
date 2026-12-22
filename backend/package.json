@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"
@@ -36,12 +36,15 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
     "@types/node": "^25.6.0",
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.20.0",
     "@types/uuid": "^10.0.0",
     "browser-sync": "^3.0.4",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "ts-node-dev": "^2.0.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.2"
