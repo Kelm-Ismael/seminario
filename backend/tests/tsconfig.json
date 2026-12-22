@@ -1,0 +1,15 @@
+{
+  // Configuración de TypeScript solo para las pruebas (la usa VS Code).
+  // Jest no la necesita: compila con la configuración de jest.config.js.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "types": ["node", "jest"],
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["./**/*.ts", "../src/**/*.ts"],
+  "exclude": []
+}
