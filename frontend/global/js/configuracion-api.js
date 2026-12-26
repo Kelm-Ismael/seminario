@@ -21,6 +21,10 @@ export const API_LOGIN        = `${API_BASE}/login`;
 export const API_LOGIN_GOOGLE = `${API_BASE}/login/google`;
 export const API_SESION       = `${API_BASE}/sesion`;
 
+// Recuperar contraseña (CU-03)
+export const API_RECUPERAR_CONTRASENA   = `${API_BASE}/recuperar-contrasena`;
+export const API_RESTABLECER_CONTRASENA = `${API_BASE}/restablecer-contrasena`;
+
 // Cuenta del cliente (menú de usuario del panel cliente)
 export const API_CUENTA_PERFIL     = `${API_BASE}/cuenta/perfil`;
 export const API_CUENTA_CONTRASENA = `${API_BASE}/cuenta/contrasena`;

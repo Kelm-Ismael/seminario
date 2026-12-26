@@ -41,6 +41,7 @@ import cors from "cors";
 // Casos de uso
 import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
+import recuperarContrasenaRutas from "./casos-de-uso/CU-03-recuperar-contrasena/interfaces/rutas/recuperar-contrasena.rutas.ts";
 import modificarPerfilRutas from "./casos-de-uso/CU-04-modificar-perfil/interfaces/rutas/modificar-perfil.rutas.ts";
 import cambiarContrasenaRutas from "./casos-de-uso/CU-05-cambiar-contrasena/interfaces/rutas/cambiar-contrasena.rutas.ts";
 import turnosClienteRutas from "./casos-de-uso/anteriores/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
@@ -63,6 +64,7 @@ app.use(express.static(FRONTEND_DIR));
 // Rutas de la API
 app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
 app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
+app.use(recuperarContrasenaRutas);       // CU-03: /recuperar-contrasena, /restablecer-contrasena
 app.use(modificarPerfilRutas);          // CU-04: /cuenta/perfil, /cuenta/foto
 app.use(cambiarContrasenaRutas);        // CU-05: /cuenta/contrasena
 app.use(turnosClienteRutas);            // /mis-turnos, /mis-turnos/disponibilidad (cliente logueado)

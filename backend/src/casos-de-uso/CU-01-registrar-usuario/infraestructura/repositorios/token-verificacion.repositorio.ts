@@ -1,6 +1,6 @@
 
 import { pool } from "../../../../configuracion/db.ts";
-import { idEstadoToken, columnaEstadoToken } from "../../../../compartido/catalogos.ts";
+import { idEstadoToken, idTipoToken, columnaEstadoToken } from "../../../../compartido/catalogos.ts";
 import { TokenVerificacion } from "../../dominio/token-verificacion.entidad.ts";
 
 // Crea el token de verificación para un usuario recién registrado (24h de validez)
@@ -12,8 +12,8 @@ export const crearToken = async (
 
   const result = await pool.query<TokenVerificacion>(
     `
-    INSERT INTO tokens_verificacion (usuario_id, token_validacion, token_expira)
-    VALUES ($1, $2, $3)
+    INSERT INTO tokens_verificacion (usuario_id, token_validacion, token_expira, id_tipo_token)
+    VALUES ($1, $2, $3, ${idTipoToken("activacion")})
     RETURNING *, ${columnaEstadoToken()}
     `,
     [usuario_id, tokenValidacion, tokenExpira]
@@ -29,6 +29,7 @@ export const buscarTokenActivoPorUsuario = async (usuario_id: number) => {
     `
     SELECT *, ${columnaEstadoToken()} FROM tokens_verificacion
     WHERE usuario_id = $1 AND id_estado_token = ${idEstadoToken("activo")}
+      AND id_tipo_token = ${idTipoToken("activacion")}
     ORDER BY id_token DESC
     LIMIT 1
     `,
@@ -44,7 +45,7 @@ export const buscarUltimoTokenPorUsuario = async (usuario_id: number) => {
   const result = await pool.query<TokenVerificacion>(
     `
     SELECT *, ${columnaEstadoToken()} FROM tokens_verificacion
-    WHERE usuario_id = $1
+    WHERE usuario_id = $1 AND id_tipo_token = ${idTipoToken("activacion")}
     ORDER BY id_token DESC
     LIMIT 1
     `,
