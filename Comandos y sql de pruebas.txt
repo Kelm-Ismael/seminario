@@ -62,6 +62,15 @@ SELECT * FROM tokens_verificacion;
 SELECT * FROM aceptaciones_terminos;
 SELECT * FROM log_auditoria;
 
+cambiar contraseña de un usuario en pgadmin4
+UPDATE usuarios
+SET password_hash = crypt('Nueva1234', gen_salt('bf', 10)),
+    intentos_fallidos = 0,
+    bloqueado_hasta = NULL
+WHERE email = 'tu-email@gmail.com';
+
+poner contraseña hasheada a mano en terminal: node -e "console.log(require('bcryptjs').hashSync('Nueva1234', 10))"
+
 -- Cada usuario con su cliente y su estado (los id deberían coincidir)
 SELECT u.id_usuario, u.email, e.nombre AS estado, c.id_cliente, c.nombre, c.apellido
 FROM usuarios u
