@@ -9,7 +9,7 @@ import {
   marcarVencidasComoInactivas
 } from "../infraestructura/repositorios/inactividad.repositorio.ts";
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
-import { enviarCorreo } from "../infraestructura/email/correo.servicio.ts";
+import { enviarCorreo } from "../../../compartido/email/correo.servicio.ts";
 import { asuntoAvisoInactividad, htmlAvisoInactividad } from "../infraestructura/email/aviso-inactividad.plantilla.ts";
 
 const URL_LOGIN = (process.env.FRONTEND_URL || "https://seminario-yito.onrender.com").replace(/\/$/, "")

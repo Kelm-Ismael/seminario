@@ -1,6 +1,6 @@
 import { pool } from "../../../../configuracion/db.ts";
 import { MESES_INACTIVIDAD } from "../../../../configuracion/env.ts";
-import { idEstadoCuenta, columnaEstadoCuenta } from "../../../../configuracion/catalogos.ts";
+import { idEstadoCuenta, columnaEstadoCuenta } from "../../../../compartido/catalogos.ts";
 import type { Usuario } from "../../dominio/usuario.entidad.ts";
 
 // El tiempo que falta del bloqueo se calcula en la base con NOW(), así no
@@ -77,13 +77,4 @@ export const marcarInactivaPorInactividad = async (id_usuario: number) => {
   );
 };
 
-// RN5: uso del panel con la sesión abierta. Se escribe como mucho una vez por día.
-export const registrarActividadDiaria = async (id_usuario: number) => {
-  await pool.query(
-    `UPDATE usuarios
-     SET ultima_actividad = NOW(), aviso_inactividad_enviado = NULL
-     WHERE id_usuario = $1 AND id_estado_cuenta = ${idEstadoCuenta("activo")}
-       AND ultima_actividad < NOW() - INTERVAL '1 day'`,
-    [id_usuario]
-  );
-};
+// RN5: la actividad diaria del panel se registra en compartido/sesion/actividad.repositorio.ts

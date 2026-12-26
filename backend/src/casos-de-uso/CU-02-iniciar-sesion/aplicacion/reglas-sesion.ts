@@ -7,7 +7,7 @@ import type { Sesion } from "../dominio/sesion.entidad.ts";
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
 import { marcarInactivaPorInactividad } from "../infraestructura/repositorios/usuario.repositorio.ts";
 import { MESES_INACTIVIDAD, WHATSAPP_NEGOCIO } from "../../../configuracion/env.ts";
-import { generarTokenSesion } from "../infraestructura/seguridad/token-sesion.util.ts";
+import { generarTokenSesion } from "../../../compartido/sesion/token-sesion.util.ts";
 
 // 5f: cuenta Inactiva (RN5). El cliente tiene que escribir a la peluquería.
 const cuentaInactiva = () =>

@@ -2,7 +2,7 @@
 import {
   generarTokenSesion,
   verificarTokenSesion
-} from "../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/seguridad/token-sesion.util.ts";
+} from "../../src/compartido/sesion/token-sesion.util.ts";
 
 describe("CU-02 · Token de sesión", () => {
   afterEach(() => jest.useRealTimers());

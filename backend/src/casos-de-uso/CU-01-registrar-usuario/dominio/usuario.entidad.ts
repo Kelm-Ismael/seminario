@@ -1,5 +1,5 @@
 // Tipo de la entidad Usuario
-import type { EstadoCuenta } from "../../../configuracion/catalogos.ts";
+import type { EstadoCuenta } from "../../../compartido/catalogos.ts";
 
 export interface Usuario {
   id_usuario: number;

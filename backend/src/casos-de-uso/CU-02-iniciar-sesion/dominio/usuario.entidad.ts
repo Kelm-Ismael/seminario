@@ -1,5 +1,5 @@
 // Tipo de la entidad Usuario (tabla `usuarios`). Solo forma de los datos, sin lógica.
-import type { EstadoCuenta } from "../../../configuracion/catalogos.ts";
+import type { EstadoCuenta } from "../../../compartido/catalogos.ts";
 export type { EstadoCuenta };
 
 export interface Usuario {

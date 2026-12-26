@@ -12,11 +12,5 @@ export interface Sesion {
   cliente: ClienteSesion;
 }
 
-// Contenido (payload) que va dentro del token
-export interface ContenidoToken {
-  id_cliente: number;
-  email: string;
-  rol: "cliente";
-  iat: number;            // emitido (segundos desde 1970)
-  exp: number;            // vence (segundos desde 1970)
-}
+// Contenido (payload) que va dentro del token: está en compartido/sesion
+export type { ContenidoToken } from "../../../compartido/sesion/sesion.tipos.ts";

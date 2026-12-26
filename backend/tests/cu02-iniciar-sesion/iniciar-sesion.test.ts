@@ -9,7 +9,7 @@ import type { Cliente } from "../../src/casos-de-uso/CU-02-iniciar-sesion/domini
 import * as usuarios from "../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/repositorios/usuario.repositorio.ts";
 import * as clientes from "../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/repositorios/cliente.repositorio.ts";
 import * as auditoria from "../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/repositorios/log-auditoria.repositorio.ts";
-import { verificarTokenSesion } from "../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/seguridad/token-sesion.util.ts";
+import { verificarTokenSesion } from "../../src/compartido/sesion/token-sesion.util.ts";
 
 jest.mock("../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/repositorios/usuario.repositorio.ts");
 jest.mock("../../src/casos-de-uso/CU-02-iniciar-sesion/infraestructura/repositorios/cliente.repositorio.ts");

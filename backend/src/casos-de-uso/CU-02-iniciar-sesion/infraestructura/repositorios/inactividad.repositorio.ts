@@ -1,6 +1,6 @@
 // Consultas del proceso diario de inactividad (CU-02 RN5). Solo cuentas de clientes.
 import { pool } from "../../../../configuracion/db.ts";
-import { idEstadoCuenta } from "../../../../configuracion/catalogos.ts";
+import { idEstadoCuenta } from "../../../../compartido/catalogos.ts";
 
 export interface CuentaPorVencer {
   id_usuario: number;

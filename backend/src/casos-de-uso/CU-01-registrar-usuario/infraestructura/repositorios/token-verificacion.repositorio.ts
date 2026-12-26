@@ -1,6 +1,6 @@
 
 import { pool } from "../../../../configuracion/db.ts";
-import { idEstadoToken, columnaEstadoToken } from "../../../../configuracion/catalogos.ts";
+import { idEstadoToken, columnaEstadoToken } from "../../../../compartido/catalogos.ts";
 import { TokenVerificacion } from "../../dominio/token-verificacion.entidad.ts";
 
 // Crea el token de verificación para un usuario recién registrado (24h de validez)

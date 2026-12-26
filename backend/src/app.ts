@@ -7,10 +7,10 @@
 
 
 // // Pendientes de migrar a casos de uso
-// import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
-// import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
-// import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas.ts";
-// import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas.ts";
+// import turnoRoutes from "./casos-de-uso/anteriores/turnos/interfaces/rutas/turno.rutas.ts";
+// import servicioRoutes from "./casos-de-uso/anteriores/servicios/interfaces/rutas/servicio.rutas.ts";
+// import empleadoRoutes from "./casos-de-uso/anteriores/empleados/interfaces/rutas/empleado.rutas.ts";
+// import clienteRoutes from "./casos-de-uso/anteriores/clientes/interfaces/rutas/cliente.rutas.ts";
 
 // export const app: Application = express();
 
@@ -41,14 +41,15 @@ import cors from "cors";
 // Casos de uso
 import registrarUsuarioRutas from "./casos-de-uso/CU-01-registrar-usuario/interfaces/rutas/registrar-usuario.rutas.ts";
 import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/rutas/iniciar-sesion.rutas.ts";
-import cuentaClienteRutas from "./casos-de-uso/CU-03-cuenta-cliente/interfaces/rutas/cuenta-cliente.rutas.ts";
-import turnosClienteRutas from "./casos-de-uso/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
+import modificarPerfilRutas from "./casos-de-uso/CU-04-modificar-perfil/interfaces/rutas/modificar-perfil.rutas.ts";
+import cambiarContrasenaRutas from "./casos-de-uso/CU-05-cambiar-contrasena/interfaces/rutas/cambiar-contrasena.rutas.ts";
+import turnosClienteRutas from "./casos-de-uso/anteriores/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
 import procesosDiariosRutas from "./procesos-diarios/procesos-diarios.rutas.ts";
 // Pendientes de migrar a casos de uso
-import turnoRoutes from "./casos-de-uso/turnos/interfaces/rutas/turno.rutas.ts";
-import servicioRoutes from "./casos-de-uso/servicios/interfaces/rutas/servicio.rutas.ts";
-import empleadoRoutes from "./casos-de-uso/empleados/interfaces/rutas/empleado.rutas.ts";
-import clienteRoutes from "./casos-de-uso/clientes/interfaces/rutas/cliente.rutas.ts";
+import turnoRoutes from "./casos-de-uso/anteriores/turnos/interfaces/rutas/turno.rutas.ts";
+import servicioRoutes from "./casos-de-uso/anteriores/servicios/interfaces/rutas/servicio.rutas.ts";
+import empleadoRoutes from "./casos-de-uso/anteriores/empleados/interfaces/rutas/empleado.rutas.ts";
+import clienteRoutes from "./casos-de-uso/anteriores/clientes/interfaces/rutas/cliente.rutas.ts";
 
 export const app: Application = express();
 
@@ -62,7 +63,8 @@ app.use(express.static(FRONTEND_DIR));
 // Rutas de la API
 app.use(registrarUsuarioRutas);          // /registro, /verificar-cuenta, /reenviar-codigo, /registro/google  
 app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
-app.use(cuentaClienteRutas);            // /cuenta/perfil, /cuenta/contrasena, /cuenta/foto
+app.use(modificarPerfilRutas);          // CU-04: /cuenta/perfil, /cuenta/foto
+app.use(cambiarContrasenaRutas);        // CU-05: /cuenta/contrasena
 app.use(turnosClienteRutas);            // /mis-turnos, /mis-turnos/disponibilidad (cliente logueado)
 app.use(procesosDiariosRutas);          // /procesos-diarios/ejecutar (GitHub Actions, 1 vez por día)
 app.use("/turnos", turnoRoutes);         // /turnos

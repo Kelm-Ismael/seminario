@@ -5,7 +5,7 @@ import {
   iniciarSesionGoogleController,
   obtenerSesionController
 } from "../controladores/iniciar-sesion.controlador.ts";
-import { verificarSesion } from "../middlewares/verificar-sesion.middleware.ts";
+import { verificarSesion } from "../../../../compartido/sesion/verificar-sesion.middleware.ts";
 
 const router = Router();
 

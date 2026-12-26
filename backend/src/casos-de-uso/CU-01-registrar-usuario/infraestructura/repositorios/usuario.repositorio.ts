@@ -1,5 +1,5 @@
 import { pool } from "../../../../configuracion/db.ts";
-import { idEstadoCuenta, columnaEstadoCuenta, type EstadoCuenta } from "../../../../configuracion/catalogos.ts";
+import { idEstadoCuenta, columnaEstadoCuenta, type EstadoCuenta } from "../../../../compartido/catalogos.ts";
 import { Usuario } from "../../dominio/usuario.entidad.ts";
 
 // Función  para crear un usuario
