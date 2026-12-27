@@ -69,3 +69,5 @@ npm run dev               -> levanta el servidor en http://localhost:3000
  Cuando se haga:
    cd backend
    npm install -D jest ts-jest @types/jest
+   npm install
+   npm test
