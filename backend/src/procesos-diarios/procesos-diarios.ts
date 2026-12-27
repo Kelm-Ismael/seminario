@@ -10,6 +10,7 @@
 import cron from "node-cron";
 import { HORA_PROCESOS_DIARIOS } from "../configuracion/env.ts";
 import { controlarInactividadCasoDeUso } from "../casos-de-uso/CU-02-iniciar-sesion/aplicacion/controlar-inactividad.ts";
+import { depurarSesionesRevocadasCasoDeUso } from "../casos-de-uso/CU-06-cerrar-sesion/aplicacion/depurar-sesiones-revocadas.ts";
 
 interface Tarea {
   nombre: string;
@@ -18,6 +19,7 @@ interface Tarea {
 
 const TAREAS: Tarea[] = [
   { nombre: "inactividad-cuentas", ejecutar: controlarInactividadCasoDeUso },
+  { nombre: "sesiones-revocadas-vencidas", ejecutar: depurarSesionesRevocadasCasoDeUso },   // CU-06 RN6
   // { nombre: "recordatorio-turnos", ejecutar: recordarTurnosDeMananaCasoDeUso },   ← caso de uso de turnos
 ];
 

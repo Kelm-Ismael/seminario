@@ -4,7 +4,7 @@
 //   - Cambiar foto de perfil   → PUT/DELETE /cuenta/foto
 //   - Cambiar contraseña       → PUT /cuenta/contrasena
 //   - Editar datos personales  → PUT /cuenta/perfil (desde el botón "Editar" de la página Perfil)
-//   - Cerrar sesión
+//   - Cerrar sesión            → POST /logout o /logout/todos (CU-06, con confirmación)
 // Cualquier botón o link de la página con data-accion="cambiar-foto",
 // "cambiar-contrasena" o "editar-datos" abre el modal correspondiente.
 // Cuando cambia la foto se dispara el evento "perfil-actualizado" en window.
@@ -13,7 +13,9 @@ import { obtenerSesion, guardarSesion, cerrarSesion, cabeceraAutorizacion } from
 import {
     API_CUENTA_PERFIL,
     API_CUENTA_CONTRASENA,
-    API_CUENTA_FOTO
+    API_CUENTA_FOTO,
+    API_LOGOUT,
+    API_LOGOUT_TODOS
 } from "../../../global/js/configuracion-api.js";
 
 const URL_BASE = import.meta.url;
@@ -48,10 +50,30 @@ const crear = (html) => {
     return plantilla.content.firstElementChild;
 };
 
+// Borra la sesión del navegador y sale. replace: el panel no queda en el historial,
+// así con la flecha "atrás" no se vuelve a ver (CU-06 RN10).
 const salir = (destino = RUTA.inicio) => {
     cerrarSesion();
-    sessionStorage.removeItem(CLAVE_FOTO);
-    window.location.href = destino;
+    sessionStorage.clear();
+    window.location.replace(destino);
+};
+
+// CU-06: avisa al servidor para que el token deje de servir (RN2) y después sale.
+// Si el servidor no responde, la sesión se cierra igual en este dispositivo (excepción 4a).
+const cerrarSesionEnServidor = async (todos = false) => {
+    const control = new AbortController();
+    const espera = setTimeout(() => control.abort(), 8000);
+    try {
+        await fetch(todos ? API_LOGOUT_TODOS : API_LOGOUT, {
+            method: "POST",
+            headers: { ...cabeceraAutorizacion() },
+            signal: control.signal
+        });
+    } catch {
+        /* sin conexión: se cierra igual en el navegador */
+    } finally {
+        clearTimeout(espera);
+    }
 };
 
 // fetch con el token de sesión. Si el backend dice que la sesión venció, vuelve al login.
@@ -489,6 +511,9 @@ const armarModalContrasena = () => {
             });
             if (!ok) throw new Error(cuerpo.message || "No se pudo cambiar la contraseña");
 
+            // CU-06 RN9: las otras sesiones se cerraron; esta sigue con el token nuevo
+            if (cuerpo.token) guardarSesion({ ...obtenerSesion(), token: cuerpo.token, expira_en: cuerpo.expira_en });
+
             form.reset();
             mostrarMensaje(mensaje, cuerpo.mensaje || "Tu contraseña se actualizó correctamente.", "ok");
             setTimeout(cerrar, 1800);
@@ -509,6 +534,46 @@ const armarModalContrasena = () => {
         limpiarMensaje(mensaje);
         abrir();
         if (!esGoogle) setTimeout(() => actual.focus(), 50);
+    };
+};
+
+/* ----- Cerrar sesión (CU-06) ----- */
+
+const armarModalCerrarSesion = () => {
+    const { modal, abrir, cerrar } = crearModal("modalCerrarSesion", "Cerrar sesión", `
+        <p class="cuenta-texto">¿Querés cerrar sesión?</p>
+        <label class="cuenta-check">
+            <input type="checkbox" id="cerrarTodos">
+            <span>Cerrar también en todos mis dispositivos</span>
+        </label>
+        <div class="cuenta-mensaje" id="mensajeCerrarSesion"></div>
+        <div class="cuenta-modal-acciones">
+            <button type="button" class="btn-outline" id="btnCancelarCierre">Cancelar</button>
+            <button type="button" class="btn-primary btn-peligro" id="btnConfirmarCierre">Cerrar sesión</button>
+        </div>
+    `);
+
+    const todos = modal.querySelector("#cerrarTodos");
+    const mensaje = modal.querySelector("#mensajeCerrarSesion");
+    const confirmar = modal.querySelector("#btnConfirmarCierre");
+
+    modal.querySelector("#btnCancelarCierre").addEventListener("click", cerrar);   // FA1
+
+    confirmar.addEventListener("click", async () => {
+        confirmar.disabled = true;
+        confirmar.textContent = "Cerrando…";
+        mostrarMensaje(mensaje, "Cerrando sesión…", "ok");
+        await cerrarSesionEnServidor(todos.checked);
+        salir(RUTA.inicio);
+    });
+
+    return (enTodos = false) => {
+        todos.checked = enTodos;
+        confirmar.disabled = false;
+        confirmar.textContent = "Cerrar sesión";
+        limpiarMensaje(mensaje);
+        abrir();
+        setTimeout(() => confirmar.focus(), 50);
     };
 };
 
@@ -636,6 +701,7 @@ export async function iniciarMenuUsuario() {
     const abrirFoto = armarModalFoto();
     const abrirContrasena = armarModalContrasena();
     const abrirDatos = armarModalDatos();
+    const abrirCerrarSesion = armarModalCerrarSesion();
 
     // Acciones desde el menú o desde cualquier parte de la página (por ej. la sección Perfil)
     document.addEventListener("click", (e) => {
@@ -657,7 +723,11 @@ export async function iniciarMenuUsuario() {
                 break;
             case "cerrar-sesion":
                 e.preventDefault();
-                salir();
+                abrirCerrarSesion(false);
+                break;
+            case "cerrar-sesion-todos":
+                e.preventDefault();
+                abrirCerrarSesion(true);
                 break;
         }
     });

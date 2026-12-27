@@ -58,7 +58,7 @@ export const comprobarEstadoCuenta = async (usuario: Usuario) => {
 };
 
 export const crearSesion = (usuario: Usuario, cliente: Cliente): Sesion => {
-  const { token, expiraEn } = generarTokenSesion(cliente.id_cliente, usuario.email);
+  const { token, expiraEn } = generarTokenSesion(cliente.id_cliente, usuario.email, usuario.version_sesion ?? 0);
 
   return {
     token,

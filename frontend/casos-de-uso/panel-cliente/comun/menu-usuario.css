@@ -364,3 +364,29 @@
     color: var(--muted, #6b7280);
     background: var(--section, #f7f7f7);
 }
+
+/* ----- CU-06 Cerrar sesión ----- */
+.cuenta-texto {
+    margin: 4px 0 14px;
+    font-size: 15px;
+}
+
+.cuenta-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 6px;
+}
+
+.cuenta-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--danger, #c0392b);
+}
+
+.cuenta-modal-acciones .btn-peligro {
+    background: var(--danger, #c0392b);
+    border-color: var(--danger, #c0392b);
+}

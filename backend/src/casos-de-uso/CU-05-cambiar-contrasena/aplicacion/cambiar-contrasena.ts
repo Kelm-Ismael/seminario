@@ -7,13 +7,16 @@ import {
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
 import { encriptarPassword, verificarPassword } from "../infraestructura/seguridad/contrasena.util.ts";
 import { validarPassword } from "../infraestructura/validacion/contrasena.validaciones.ts";
+import { invalidarSesionesDelUsuario } from "../../../compartido/sesion/sesiones.repositorio.ts";
+import { generarTokenSesion } from "../../../compartido/sesion/token-sesion.util.ts";
 
 interface DatosCambioContrasena {
   actual: unknown;
   nueva: unknown;
 }
 
-export const cambiarContrasenaCasoDeUso = async (id_cliente: number, { actual, nueva }: DatosCambioContrasena) => {
+// email: el de la sesión actual, para emitirle un token nuevo
+export const cambiarContrasenaCasoDeUso = async (id_cliente: number, { actual, nueva }: DatosCambioContrasena, email = "") => {
   if (typeof actual !== "string" || !actual) {
     throw new ErrorCambioContrasena("DATOS_INVALIDOS", 400, "Ingresá tu contraseña actual");
   }
@@ -51,4 +54,9 @@ export const cambiarContrasenaCasoDeUso = async (id_cliente: number, { actual, n
 
   await actualizarPasswordHash(id_cliente, await encriptarPassword(nueva));
   await registrarEventoAuditoria(id_cliente, "cambio_contrasena");
+
+  // RN9 (CU-06): se cierran las sesiones de los otros dispositivos y esta sigue con un token nuevo
+  const version = await invalidarSesionesDelUsuario(id_cliente);
+  const { token, expiraEn } = generarTokenSesion(id_cliente, email, version);
+  return { token, expira_en: expiraEn.toISOString() };
 };

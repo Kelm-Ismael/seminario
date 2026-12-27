@@ -7,8 +7,10 @@ import { cambiarContrasenaCasoDeUso } from "../../aplicacion/cambiar-contrasena.
 export const cambiarContrasenaController = async (req: Request, res: Response) => {
   try {
     const { actual, nueva } = req.body ?? {};
-    await cambiarContrasenaCasoDeUso(res.locals.sesion.id_cliente, { actual, nueva });
-    res.status(200).json({ mensaje: "Tu contraseña se actualizó correctamente" });
+    const { id_cliente, email } = res.locals.sesion;
+    const sesion = await cambiarContrasenaCasoDeUso(id_cliente, { actual, nueva }, email);
+    // La sesión de los otros dispositivos se cerró; esta sigue con el token nuevo
+    res.status(200).json({ mensaje: "Tu contraseña se actualizó correctamente", ...sesion });
   } catch (error) {
     if (error instanceof ErrorCambioContrasena) {
       res.status(error.estadoHttp).json({ codigo: error.codigo, message: error.message });

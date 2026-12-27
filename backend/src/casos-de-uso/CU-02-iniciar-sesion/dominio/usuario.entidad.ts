@@ -15,4 +15,5 @@ export interface Usuario {
   ultima_actividad: Date;            // RN5: último inicio de sesión o uso del panel
   aviso_inactividad_enviado: Date | null;   // RN5: cuándo se avisó por email que se va a bloquear
   inactiva_por_tiempo: boolean;      // calculado en la consulta: superó los meses sin actividad
+  version_sesion?: number;           // CU-06: versión de sesión que se guarda en el token
 }

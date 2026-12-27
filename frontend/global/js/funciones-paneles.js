@@ -71,8 +71,11 @@ export function inicializarDropdownUsuario() {
 
     if (btnCerrarSesion) {
         btnCerrarSesion.addEventListener("click", () => {
-            // TODO: cuando haya sesión real, limpiar el token/estado de auth acá.
-            window.location.href = new URL("../../index.html", import.meta.url).href; // index.html de la raíz del front
+            // CU-06: se borra la sesión del navegador y se sale con replace (el panel no queda
+            // en el historial). Cuando exista el login de empleados (CU-07) se avisará al servidor.
+            localStorage.removeItem("sesionCliente");
+            sessionStorage.clear();
+            window.location.replace(new URL("../../index.html", import.meta.url).href); // index.html de la raíz del front
         });
     }
 }

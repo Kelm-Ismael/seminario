@@ -1,7 +1,7 @@
 // Token de sesión con formato JWT (HS256) firmado con el módulo `crypto` de Node.
 // No hace falta instalar `jsonwebtoken`: el front lo guarda y lo manda en
 // cada pedido como "Authorization: Bearer <token>".
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { SESION_SECRETO, SESION_HORAS } from "../../configuracion/env.ts";
 import type { ContenidoToken } from "./sesion.tipos.ts";
 
@@ -17,12 +17,15 @@ const obtenerSecreto = () => {
   return SESION_SECRETO;
 };
 
-export const generarTokenSesion = (id_cliente: number, email: string) => {
+// version = usuarios.version_sesion en el momento del login (CU-06 RN4)
+export const generarTokenSesion = (id_cliente: number, email: string, version = 0) => {
   const ahora = Math.floor(Date.now() / 1000);
   const contenido: ContenidoToken = {
     id_cliente,
     email,
     rol: "cliente",
+    jti: randomUUID(),
+    ver: version,
     iat: ahora,
     exp: ahora + SESION_HORAS * 60 * 60
   };
@@ -38,6 +41,7 @@ export const generarTokenSesion = (id_cliente: number, email: string) => {
 };
 
 // Devuelve el contenido si el token es válido y no venció; si no, null.
+// Solo revisa la firma y el vencimiento; si fue cerrado (CU-06) lo revisa verificarSesion contra la base.
 export const verificarTokenSesion = (token: string): ContenidoToken | null => {
   const partes = token.split(".");
   if (partes.length !== 3) return null;
@@ -52,6 +56,8 @@ export const verificarTokenSesion = (token: string): ContenidoToken | null => {
   try {
     const contenido = JSON.parse(Buffer.from(cuerpo, "base64url").toString("utf8")) as ContenidoToken;
     if (!contenido.exp || contenido.exp < Math.floor(Date.now() / 1000)) return null;
+    // Tokens viejos (anteriores al CU-06) no traen jti ni versión: se rechazan
+    if (typeof contenido.jti !== "string" || !contenido.jti || typeof contenido.ver !== "number") return null;
     return contenido;
   } catch {
     return null;

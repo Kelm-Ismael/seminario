@@ -21,6 +21,10 @@ export const API_LOGIN        = `${API_BASE}/login`;
 export const API_LOGIN_GOOGLE = `${API_BASE}/login/google`;
 export const API_SESION       = `${API_BASE}/sesion`;
 
+// Cerrar sesión (CU-06)
+export const API_LOGOUT       = `${API_BASE}/logout`;
+export const API_LOGOUT_TODOS = `${API_BASE}/logout/todos`;
+
 // Recuperar contraseña (CU-03)
 export const API_RECUPERAR_CONTRASENA   = `${API_BASE}/recuperar-contrasena`;
 export const API_RESTABLECER_CONTRASENA = `${API_BASE}/restablecer-contrasena`;

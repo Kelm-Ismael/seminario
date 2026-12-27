@@ -8,6 +8,7 @@ import {
   registrarIntentoFallido
 } from "../infraestructura/repositorios/codigo-recuperacion.repositorio.ts";
 import { registrarEventoAuditoria } from "../infraestructura/repositorios/log-auditoria.repositorio.ts";
+import { invalidarSesionesDelUsuario } from "../../../compartido/sesion/sesiones.repositorio.ts";
 import { encriptarPassword, verificarPassword } from "../infraestructura/seguridad/codigo.util.ts";
 import { validarCodigo, validarEmail, validarPassword } from "../infraestructura/validacion/recuperar.validaciones.ts";
 import { enviarCorreo } from "../../../compartido/email/correo.servicio.ts";
@@ -75,6 +76,8 @@ export const restablecerContrasenaCasoDeUso = async ({ email, codigo, nueva }: D
   await cambiarEstadoCodigo(registro.id_token, "utilizado");
   await actualizarPasswordHash(cuenta.id_usuario, await encriptarPassword(nueva));
   await registrarEventoAuditoria(cuenta.id_usuario, "recuperacion_contrasena");
+  // RN8 (CU-06): al recuperar la contraseña se cierran todas las sesiones abiertas
+  await invalidarSesionesDelUsuario(cuenta.id_usuario);
 
   // RN7: aviso por email. Si falla, la contraseña igual quedó cambiada.
   try {

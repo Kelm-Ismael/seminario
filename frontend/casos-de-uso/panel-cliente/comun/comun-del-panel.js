@@ -1,19 +1,8 @@
 // casos-de-uso/panel-cliente/comun-del-panel.js
 
-// ----- CU-02: el panel del cliente exige una sesión iniciada -----
-// Se revisa antes que nada para que no se vea el panel sin estar logueado.
-// La clave "sesionCliente" es la misma que usa global/js/sesion.js.
+// La sesión la revisa global/js/guardia-sesion.js, que va en el <head> de cada página
+// del panel (CU-06): sin sesión válida no se muestra nada y se va al login.
 (function () {
-    const LOGIN = new URL("../../cu02-iniciar-sesion/login/login.html", document.currentScript.src);
-    try {
-        const sesion = JSON.parse(localStorage.getItem("sesionCliente"));
-        if (!sesion?.token || new Date(sesion.expira_en) <= new Date()) throw new Error("sin sesión");
-    } catch {
-        localStorage.removeItem("sesionCliente");
-        window.location.replace(LOGIN);
-        return;
-    }
-
     // Menú de usuario (Mi perfil, foto, contraseña, cerrar sesión): ver menu-usuario.js
     const MENU = new URL("./menu-usuario.js", document.currentScript.src).href;
     import(MENU)

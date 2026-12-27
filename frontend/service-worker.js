@@ -1,4 +1,4 @@
-const CACHE_NAME = "david-martinez-v23";
+const CACHE_NAME = "david-martinez-v24";
 
 const ASSETS_TO_CACHE = [
   "/",
@@ -61,6 +61,13 @@ self.addEventListener("fetch", (event) => {
     url.includes("/servicios") ||
     url.includes("/empleados")
   ) {
+    return;
+  }
+
+  // CU-06: las páginas de los paneles (protegidas) nunca se guardan en caché,
+  // así después de cerrar sesión no quedan copias para ver sin conexión.
+  if (event.request.mode === "navigate" && url.includes("/casos-de-uso/panel-")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
     return;
   }
 

@@ -9,11 +9,13 @@ import * as cuentas from "../../src/casos-de-uso/CU-03-recuperar-contrasena/infr
 import * as codigos from "../../src/casos-de-uso/CU-03-recuperar-contrasena/infraestructura/repositorios/codigo-recuperacion.repositorio.ts";
 import * as auditoria from "../../src/casos-de-uso/CU-03-recuperar-contrasena/infraestructura/repositorios/log-auditoria.repositorio.ts";
 import * as correo from "../../src/compartido/email/correo.servicio.ts";
+import * as sesiones from "../../src/compartido/sesion/sesiones.repositorio.ts";
 
 jest.mock("../../src/casos-de-uso/CU-03-recuperar-contrasena/infraestructura/repositorios/cuenta.repositorio.ts");
 jest.mock("../../src/casos-de-uso/CU-03-recuperar-contrasena/infraestructura/repositorios/codigo-recuperacion.repositorio.ts");
 jest.mock("../../src/casos-de-uso/CU-03-recuperar-contrasena/infraestructura/repositorios/log-auditoria.repositorio.ts");
 jest.mock("../../src/compartido/email/correo.servicio.ts");
+jest.mock("../../src/compartido/sesion/sesiones.repositorio.ts");
 
 const repoCuentas = jest.mocked(cuentas);
 const repoCodigos = jest.mocked(codigos);
@@ -114,6 +116,11 @@ describe("Restablecer contraseña (paso 2)", () => {
     expect(bcrypt.compareSync(NUEVA, hash)).toBe(true);
     expect(repoAuditoria.registrarEventoAuditoria).toHaveBeenCalledWith(10, "recuperacion_contrasena");
     expect(email.enviarCorreo.mock.calls[0]![1]).toContain("cambiada");
+  });
+
+  test("CU-06 RN8: al restablecer la contraseña se cierran todas las sesiones abiertas", async () => {
+    await restablecerContrasenaCasoDeUso(datos());
+    expect(jest.mocked(sesiones).invalidarSesionesDelUsuario).toHaveBeenCalledWith(10);
   });
 
   test("RN7: si el aviso por email falla, la contraseña igual queda cambiada", async () => {

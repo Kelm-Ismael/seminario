@@ -5,9 +5,13 @@ import { cambiarContrasenaCasoDeUso } from "../../src/casos-de-uso/CU-05-cambiar
 import { ErrorCambioContrasena } from "../../src/casos-de-uso/CU-05-cambiar-contrasena/dominio/error-cambio-contrasena.ts";
 import * as contrasenas from "../../src/casos-de-uso/CU-05-cambiar-contrasena/infraestructura/repositorios/contrasena.repositorio.ts";
 import * as auditoria from "../../src/casos-de-uso/CU-05-cambiar-contrasena/infraestructura/repositorios/log-auditoria.repositorio.ts";
+import * as sesiones from "../../src/compartido/sesion/sesiones.repositorio.ts";
+import { verificarTokenSesion } from "../../src/compartido/sesion/token-sesion.util.ts";
 
 jest.mock("../../src/casos-de-uso/CU-05-cambiar-contrasena/infraestructura/repositorios/contrasena.repositorio.ts");
 jest.mock("../../src/casos-de-uso/CU-05-cambiar-contrasena/infraestructura/repositorios/log-auditoria.repositorio.ts");
+jest.mock("../../src/compartido/sesion/sesiones.repositorio.ts");
+const repoSesiones = jest.mocked(sesiones);
 const repo = jest.mocked(contrasenas);
 const audit = jest.mocked(auditoria);
 
@@ -22,6 +26,7 @@ const errorDe = async (p: Promise<unknown>) => {
 beforeEach(() => {
   jest.resetAllMocks();
   repo.obtenerPasswordHash.mockResolvedValue({ password_hash: HASH });
+  repoSesiones.invalidarSesionesDelUsuario.mockResolvedValue(3);
 });
 
 test("Flujo normal: guarda la contraseña nueva encriptada y audita (RN3, RN7)", async () => {
@@ -31,6 +36,14 @@ test("Flujo normal: guarda la contraseña nueva encriptada y audita (RN3, RN7)",
   expect(hash).not.toBe(NUEVA);
   expect(bcrypt.compareSync(NUEVA, hash)).toBe(true);
   expect(audit.registrarEventoAuditoria).toHaveBeenCalledWith(10, "cambio_contrasena");
+});
+
+test("CU-06 RN9: cierra las sesiones de los otros dispositivos y devuelve un token nuevo para esta", async () => {
+  const sesion = await cambiarContrasenaCasoDeUso(10, { actual: ACTUAL, nueva: NUEVA }, "ana@correo.com");
+  expect(repoSesiones.invalidarSesionesDelUsuario).toHaveBeenCalledWith(10);
+  const contenido = verificarTokenSesion(sesion.token);
+  expect([contenido?.id_cliente, contenido?.email, contenido?.ver]).toEqual([10, "ana@correo.com", 3]);
+  expect(new Date(sesion.expira_en).getTime()).toBeGreaterThan(Date.now());
 });
 
 test("Contraseña actual vacía → DATOS_INVALIDOS", async () => {

@@ -9,6 +9,7 @@
 import request from "supertest";
 import bcrypt from "bcryptjs";
 import { app } from "../../src/app.ts";
+import { generarTokenSesion } from "../../src/compartido/sesion/token-sesion.util.ts";
 import { pool } from "../../src/configuracion/db.ts";
 import * as correo from "../../src/compartido/email/correo.servicio.ts";
 
@@ -143,11 +144,16 @@ describeConBase("CU-03 Recuperar contraseña (integración con PostgreSQL)", () 
     expect(filas.map((f) => f.estado)).toEqual(["expirado", "activo"]);
   });
 
-  test("8. Flujo normal: cambia la contraseña, gasta el código, limpia el bloqueo del login, audita y avisa (RN5, RN7)", async () => {
+  test("8. Flujo normal: cambia la contraseña, gasta el código, limpia el bloqueo, audita, avisa y cierra las sesiones (RN5, RN7, CU-06 RN8)", async () => {
     const codigo = ultimoCodigo(await codigos(idAna)).token_validacion;   // el que llegó por email en la prueba 7
+    // Una sesión abierta antes de recuperar la contraseña (por ejemplo, en un celular perdido)
+    const sesionPrevia = { Authorization: `Bearer ${generarTokenSesion(idAna, ANA, 0).token}` };
+    expect((await request(app).get("/sesion").set(sesionPrevia)).status).toBe(200);
 
     const r = await restablecer(codigo);
     expect(r.status).toBe(200);
+    // CU-06 RN8: al recuperar la contraseña se cierran todas las sesiones
+    expect((await request(app).get("/sesion").set(sesionPrevia)).status).toBe(401);
 
     const { rows } = await pool.query(
       `SELECT password_hash, intentos_fallidos, bloqueado_hasta FROM usuarios WHERE id_usuario = $1`, [idAna]

@@ -25,7 +25,7 @@ const crear = async (email: string, password: string | null) => {
 };
 
 describeConBase("CU-05 Cambiar contraseña (integración con PostgreSQL)", () => {
-  let id = 0, idGoogle = 0, token = "";
+  let id = 0, idGoogle = 0, token = "", tokenAnterior = "", otroDispositivo = "";
   const cambiar = (actual: string, nueva: string, t = token) =>
     request(app).put("/cuenta/contrasena").set({ Authorization: `Bearer ${t}` }).send({ actual, nueva });
   const login = (password: string) => request(app).post("/login").send({ email: EMAIL, password });
@@ -61,8 +61,12 @@ describeConBase("CU-05 Cambiar contraseña (integración con PostgreSQL)", () =>
 
   test("5. Flujo normal: 200, guarda el hash nuevo, reinicia el bloqueo del login y audita (RN3, RN6, RN7)", async () => {
     await pool.query(`UPDATE usuarios SET intentos_fallidos = 3, bloqueado_hasta = NOW() - interval '1 minute' WHERE id_usuario = $1`, [id]);
+    otroDispositivo = (await login(ACTUAL)).body.token;
     const r = await cambiar(ACTUAL, NUEVA);
     expect(r.status).toBe(200);
+    expect(r.body.token).toBeDefined();
+    tokenAnterior = token;
+    token = r.body.token;
     const { rows } = await pool.query(`SELECT password_hash, intentos_fallidos, bloqueado_hasta FROM usuarios WHERE id_usuario = $1`, [id]);
     expect(rows[0].password_hash).not.toBe(NUEVA);
     expect(bcrypt.compareSync(NUEVA, rows[0].password_hash)).toBe(true);
@@ -76,8 +80,11 @@ describeConBase("CU-05 Cambiar contraseña (integración con PostgreSQL)", () =>
     expect((await login(NUEVA)).status).toBe(200);
   });
 
-  test("7. La sesión que se usó para cambiarla sigue vigente", async () => {
-    expect((await request(app).get("/cuenta/perfil").set({ Authorization: `Bearer ${token}` })).status).toBe(200);
+  test("7. Esta sesión sigue con el token nuevo; las de otros dispositivos se cierran (RN8, CU-06 RN9)", async () => {
+    const perfil = (t: string) => request(app).get("/cuenta/perfil").set({ Authorization: `Bearer ${t}` });
+    expect((await perfil(token)).status).toBe(200);
+    expect((await perfil(tokenAnterior)).status).toBe(401);
+    expect((await perfil(otroDispositivo)).status).toBe(401);
   });
 
   test("8. Cuenta creada con Google → 400 SIN_CONTRASENA_LOCAL y sigue sin contraseña (RN5)", async () => {

@@ -44,6 +44,7 @@ import iniciarSesionRutas from "./casos-de-uso/CU-02-iniciar-sesion/interfaces/r
 import recuperarContrasenaRutas from "./casos-de-uso/CU-03-recuperar-contrasena/interfaces/rutas/recuperar-contrasena.rutas.ts";
 import modificarPerfilRutas from "./casos-de-uso/CU-04-modificar-perfil/interfaces/rutas/modificar-perfil.rutas.ts";
 import cambiarContrasenaRutas from "./casos-de-uso/CU-05-cambiar-contrasena/interfaces/rutas/cambiar-contrasena.rutas.ts";
+import cerrarSesionRutas from "./casos-de-uso/CU-06-cerrar-sesion/interfaces/rutas/cerrar-sesion.rutas.ts";
 import turnosClienteRutas from "./casos-de-uso/anteriores/turnos-cliente/interfaces/rutas/turnos-cliente.rutas.ts";
 import procesosDiariosRutas from "./procesos-diarios/procesos-diarios.rutas.ts";
 // Pendientes de migrar a casos de uso
@@ -67,6 +68,7 @@ app.use(iniciarSesionRutas);             // /login, /login/google, /sesion
 app.use(recuperarContrasenaRutas);       // CU-03: /recuperar-contrasena, /restablecer-contrasena
 app.use(modificarPerfilRutas);          // CU-04: /cuenta/perfil, /cuenta/foto
 app.use(cambiarContrasenaRutas);        // CU-05: /cuenta/contrasena
+app.use(cerrarSesionRutas);             // CU-06: /logout, /logout/todos
 app.use(turnosClienteRutas);            // /mis-turnos, /mis-turnos/disponibilidad (cliente logueado)
 app.use(procesosDiariosRutas);          // /procesos-diarios/ejecutar (GitHub Actions, 1 vez por día)
 app.use("/turnos", turnoRoutes);         // /turnos

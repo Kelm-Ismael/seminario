@@ -23,6 +23,12 @@ if (obtenerSesion()) {
 }
 
 // ----- Mensajes -----
+// CU-06: el guardia de sesión manda acá con ?motivo=sesion cuando la sesión venció o se cerró
+if (new URLSearchParams(window.location.search).get("motivo") === "sesion") {
+    mensaje.className = "mensaje error";
+    mensaje.textContent = "Tu sesión venció o se cerró. Iniciá sesión de nuevo.";
+}
+
 const limpiarMensaje = () => {
     mensaje.textContent = "";
     mensaje.className = "mensaje";
