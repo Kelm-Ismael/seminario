@@ -67,10 +67,10 @@
                     <div class="card">
                         <div class="card-header-row">
                             <h3>🪪 Información personal</h3>
-                            <button class="link-editar">Editar</button>
+                            <button type="button" class="link-editar" data-accion="editar-datos">Editar</button>
                         </div>
 
-                        <!-- Datos de GET /cuenta/perfil. Género no existe en el esquema: queda "Sin registrar". -->
+                        <!-- Datos de GET /cuenta/perfil (CU-04). "Editar" abre el modal de datos personales del menú de usuario. -->
                         <div class="datos-lista">
                             <div class="dato-fila">
                                 <span class="label">Nombre completo</span>
@@ -81,49 +81,12 @@
                                 <span class="valor" id="datoEmail">Cargando…</span>
                             </div>
                             <div class="dato-fila">
-                                <span class="label">Teléfono</span>
+                                <span class="label">Celular</span>
                                 <span class="valor" id="datoTelefono">Cargando…</span>
                             </div>
                             <div class="dato-fila">
                                 <span class="label">Fecha de nacimiento</span>
                                 <span class="valor" id="datoFechaNacimiento">Cargando…</span>
-                            </div>
-                            <div class="dato-fila">
-                                <span class="label">Género</span>
-                                <span class="valor">Sin registrar</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Sin backend para preferencias todavía: queda de muestra -->
-                    <div class="card">
-                        <div class="card-header-row">
-                            <h3>⚙️ Preferencias</h3>
-                            <button class="link-editar">Editar</button>
-                        </div>
-
-                        <div class="datos-lista">
-                            <div class="dato-fila">
-                                <span class="label">Sucursal preferida</span>
-                                <span class="valor">Sucursal Centro</span>
-                            </div>
-                            <div class="dato-fila">
-                                <span class="label">Profesionales preferidos</span>
-                                <span class="valor">David Martínez, Sofía Colorista</span>
-                            </div>
-                            <div class="dato-fila">
-                                <span class="label">Recordatorio de turnos</span>
-                                <label class="toggle">
-                                    <input type="checkbox" checked>
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <div class="dato-fila">
-                                <span class="label">Recibir promociones</span>
-                                <label class="toggle">
-                                    <input type="checkbox" checked>
-                                    <span class="slider"></span>
-                                </label>
                             </div>
                         </div>
                     </div>

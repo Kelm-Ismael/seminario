@@ -334,3 +334,33 @@
         display: none;
     }
 }
+
+/* ----- Datos personales (CU-04) ----- */
+.cuenta-input-wrap input[type="text"] {
+    padding-right: 12px;
+}
+.cuenta-input-wrap input.con-error {
+    border-color: var(--danger, #c0392b);
+    border-width: 2px;
+}
+.cuenta-error {
+    font-size: var(--font-xs, 12px);
+    color: var(--danger, #c0392b);
+    font-weight: 600;
+}
+.cuenta-error:empty {
+    display: none;
+}
+.cuenta-ayuda {
+    margin: -6px 0 14px;
+    font-size: var(--font-xs, 12px);
+    color: var(--muted, #6b7280);
+}
+.cuenta-dato-fijo {
+    padding: 11px 12px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm, 8px);
+    font-size: var(--font-sm, 14px);
+    color: var(--muted, #6b7280);
+    background: var(--section, #f7f7f7);
+}

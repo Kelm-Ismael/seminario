@@ -3,12 +3,13 @@
 //   - Mi perfil
 //   - Cambiar foto de perfil   → PUT/DELETE /cuenta/foto
 //   - Cambiar contraseña       → PUT /cuenta/contrasena
+//   - Editar datos personales  → PUT /cuenta/perfil (desde el botón "Editar" de la página Perfil)
 //   - Cerrar sesión
-// Cualquier botón o link de la página con data-accion="cambiar-foto" o
-// data-accion="cambiar-contrasena" abre el modal correspondiente.
+// Cualquier botón o link de la página con data-accion="cambiar-foto",
+// "cambiar-contrasena" o "editar-datos" abre el modal correspondiente.
 // Cuando cambia la foto se dispara el evento "perfil-actualizado" en window.
 
-import { obtenerSesion, cerrarSesion, cabeceraAutorizacion } from "../../../global/js/sesion.js";
+import { obtenerSesion, guardarSesion, cerrarSesion, cabeceraAutorizacion } from "../../../global/js/sesion.js";
 import {
     API_CUENTA_PERFIL,
     API_CUENTA_CONTRASENA,
@@ -25,6 +26,8 @@ const RUTA = {
 
 const CLAVE_FOTO = "fotoPerfilCliente";        // copia en sessionStorage para mostrarla al instante
 const REGEX_PASSWORD = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;   // misma política que el CU-01
+const REGEX_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ '-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$/;   // CU-04 RN2
+const REGEX_CELULAR = /^\+[1-9]\d{7,14}$/;                         // CU-04 RN3 (igual que el CU-01)
 const LADO_FOTO = 256;                         // la foto se guarda en 256 x 256
 const MAXIMO_FOTO = 90 * 1024;                 // mismo límite que el backend
 const MAXIMO_ARCHIVO = 8 * 1024 * 1024;        // archivo original: hasta 8 MB
@@ -509,6 +512,118 @@ const armarModalContrasena = () => {
     };
 };
 
+/* ----- Datos personales (CU-04) ----- */
+
+const campoTexto = (id, etiqueta, autocomplete, extra = "") => `
+    <div class="cuenta-campo">
+        <label for="${id}">${etiqueta}</label>
+        <div class="cuenta-input-wrap">
+            <input type="text" id="${id}" autocomplete="${autocomplete}" maxlength="100" ${extra}>
+        </div>
+        <span class="cuenta-error" id="${id}Error"></span>
+    </div>
+`;
+
+const armarModalDatos = () => {
+    const { modal, abrir, cerrar } = crearModal("modalDatos", "Editar datos personales", `
+        <form id="formDatos" novalidate>
+            ${campoTexto("datosNombre", "Nombre *", "given-name")}
+            ${campoTexto("datosApellido", "Apellido *", "family-name")}
+            ${campoTexto("datosCelular", "Celular *", "tel", 'inputmode="tel" placeholder="+5493794123456"')}
+            <p class="cuenta-ayuda">Con “+” y código de país, entre 8 y 15 dígitos.</p>
+            <div class="cuenta-campo">
+                <label>Email</label>
+                <div class="cuenta-dato-fijo" id="datosEmail"></div>
+            </div>
+            <div class="cuenta-campo">
+                <label>Fecha de nacimiento</label>
+                <div class="cuenta-dato-fijo" id="datosFecha"></div>
+            </div>
+            <p class="cuenta-ayuda">El email y la fecha de nacimiento no se pueden modificar.</p>
+            <div class="cuenta-mensaje" id="mensajeDatos"></div>
+            <div class="cuenta-modal-acciones">
+                <button type="button" class="btn-outline" id="btnCancelarDatos">Cancelar</button>
+                <button type="submit" class="btn-primary" id="btnGuardarDatos">Guardar</button>
+            </div>
+        </form>
+    `);
+
+    const form = modal.querySelector("#formDatos");
+    const campos = {
+        nombre: modal.querySelector("#datosNombre"),
+        apellido: modal.querySelector("#datosApellido"),
+        celular: modal.querySelector("#datosCelular")
+    };
+    const mensaje = modal.querySelector("#mensajeDatos");
+    const btnGuardar = modal.querySelector("#btnGuardarDatos");
+    modal.querySelector("#btnCancelarDatos").addEventListener("click", cerrar);
+
+    const marcar = (input, texto) => {
+        input.classList.toggle("con-error", Boolean(texto));
+        modal.querySelector(`#${input.id}Error`).textContent = texto || "";
+    };
+    const limpio = (v) => v.trim().replace(/\s+/g, " ");
+
+    const validar = () => {
+        const nombre = limpio(campos.nombre.value);
+        const apellido = limpio(campos.apellido.value);
+        const celular = campos.celular.value.replace(/\s/g, "");
+        let ok = true;
+        const regla = (input, valido, texto) => { marcar(input, valido ? "" : texto); ok = ok && valido; };
+        regla(campos.nombre, REGEX_NOMBRE.test(nombre), "Ingresá un nombre válido: solo letras.");
+        regla(campos.apellido, REGEX_NOMBRE.test(apellido), "Ingresá un apellido válido: solo letras.");
+        regla(campos.celular, REGEX_CELULAR.test(celular), "Formato inválido. Ingresá “+”, código de país y número, entre 8 y 15 dígitos.");
+        return ok ? { nombre, apellido, celular } : null;
+    };
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        limpiarMensaje(mensaje);
+        const datos = validar();
+        if (!datos) return;
+
+        btnGuardar.disabled = true;
+        btnGuardar.textContent = "Guardando…";
+        try {
+            const { ok, cuerpo } = await pedir(API_CUENTA_PERFIL, { method: "PUT", body: JSON.stringify(datos) });
+            if (!ok) {
+                const campo = { NOMBRE_INVALIDO: "nombre", APELLIDO_INVALIDO: "apellido", CELULAR_INVALIDO: "celular" }[cuerpo.codigo];
+                if (campo) return marcar(campos[campo], cuerpo.message);
+                throw new Error(cuerpo.message || "No se pudieron guardar tus datos");
+            }
+
+            perfil = { ...perfil, ...cuerpo.perfil };
+            // El nombre también se muestra desde la sesión guardada: se actualiza
+            const sesion = obtenerSesion();
+            if (sesion) guardarSesion({ ...sesion, cliente: { ...sesion.cliente, nombre: perfil.nombre, apellido: perfil.apellido } });
+            avisarCambioPerfil();
+
+            mostrarMensaje(mensaje, cuerpo.mensaje || "Tus datos se actualizaron correctamente.", "ok");
+            setTimeout(cerrar, 1500);
+        } catch (error) {
+            mostrarMensaje(mensaje, error.message);
+        } finally {
+            btnGuardar.disabled = false;
+            btnGuardar.textContent = "Guardar";
+        }
+    });
+
+    const formatearFecha = (iso) => iso ? iso.split("-").reverse().join("/") : "Sin registrar";
+
+    return () => {
+        const sesion = obtenerSesion();
+        campos.nombre.value = perfil?.nombre ?? sesion?.cliente.nombre ?? "";
+        campos.apellido.value = perfil?.apellido ?? sesion?.cliente.apellido ?? "";
+        campos.celular.value = perfil?.celular ?? "";
+        modal.querySelector("#datosEmail").textContent = perfil?.email ?? sesion?.cliente.email ?? "";
+        modal.querySelector("#datosFecha").textContent = formatearFecha(perfil?.fecha_nacimiento);
+        Object.values(campos).forEach(i => marcar(i, ""));
+        limpiarMensaje(mensaje);
+        abrir();
+        setTimeout(() => campos.nombre.focus(), 50);
+    };
+};
+
 /* ================= inicio ================= */
 
 export async function iniciarMenuUsuario() {
@@ -520,6 +635,7 @@ export async function iniciarMenuUsuario() {
 
     const abrirFoto = armarModalFoto();
     const abrirContrasena = armarModalContrasena();
+    const abrirDatos = armarModalDatos();
 
     // Acciones desde el menú o desde cualquier parte de la página (por ej. la sección Perfil)
     document.addEventListener("click", (e) => {
@@ -534,6 +650,10 @@ export async function iniciarMenuUsuario() {
             case "cambiar-contrasena":
                 e.preventDefault();
                 abrirContrasena();
+                break;
+            case "editar-datos":
+                e.preventDefault();
+                abrirDatos();
                 break;
             case "cerrar-sesion":
                 e.preventDefault();

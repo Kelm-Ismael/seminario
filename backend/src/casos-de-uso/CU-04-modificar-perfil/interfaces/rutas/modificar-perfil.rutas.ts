@@ -4,12 +4,14 @@ import { verificarSesion } from "../../../../compartido/sesion/verificar-sesion.
 import {
   obtenerPerfilController,
   cambiarFotoController,
-  quitarFotoController
+  quitarFotoController,
+  modificarDatosController
 } from "../controladores/modificar-perfil.controlador.ts";
 
 const router = Router();
 
 router.get("/cuenta/perfil", verificarSesion, obtenerPerfilController);
+router.put("/cuenta/perfil", verificarSesion, modificarDatosController);
 router.put("/cuenta/foto", verificarSesion, cambiarFotoController);
 router.delete("/cuenta/foto", verificarSesion, quitarFotoController);
 

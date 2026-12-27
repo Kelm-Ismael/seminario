@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { ErrorPerfil } from "../../dominio/error-perfil.ts";
 import { obtenerPerfilCasoDeUso } from "../../aplicacion/obtener-perfil.ts";
 import { cambiarFotoPerfilCasoDeUso, quitarFotoPerfilCasoDeUso } from "../../aplicacion/cambiar-foto-perfil.ts";
+import { modificarDatosPersonalesCasoDeUso } from "../../aplicacion/modificar-datos-personales.ts";
 
 // verificarSesion (compartido) deja el contenido del token en res.locals.sesion
 const idClienteLogueado = (res: Response): number => res.locals.sesion.id_cliente;
@@ -43,5 +44,20 @@ export const quitarFotoController = async (_req: Request, res: Response) => {
     res.status(200).json({ mensaje: "Foto de perfil eliminada", foto_perfil: null });
   } catch (error) {
     responderError(res, error, "Error al quitar la foto de perfil");
+  }
+};
+
+// PUT /cuenta/perfil  { nombre, apellido, celular }
+export const modificarDatosController = async (req: Request, res: Response) => {
+  try {
+    const { nombre, apellido, celular } = req.body ?? {};
+    const { cambio, perfil } = await modificarDatosPersonalesCasoDeUso(idClienteLogueado(res), { nombre, apellido, celular });
+    res.status(200).json({
+      mensaje: cambio ? "Tus datos se actualizaron correctamente" : "No hiciste cambios en tus datos",
+      cambio,
+      perfil
+    });
+  } catch (error) {
+    responderError(res, error, "Error al guardar tus datos");
   }
 };

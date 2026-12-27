@@ -30,3 +30,10 @@ export const actualizarFotoPerfil = async (id_cliente: number, foto: string | nu
     [id_cliente, foto]
   );
 };
+
+export const actualizarDatosPersonales = async (id_cliente: number, nombre: string, apellido: string, celular: string) => {
+  await pool.query(
+    `UPDATE clientes SET nombre = $2, apellido = $3, celular = $4 WHERE id_cliente = $1`,
+    [id_cliente, nombre, apellido, celular]
+  );
+};
