@@ -64,15 +64,15 @@ describe("Modificar datos personales", () => {
   });
 
   test.each([
-    [{ nombre: "" }, "NOMBRE_INVALIDO"],
-    [{ nombre: "Ana2" }, "NOMBRE_INVALIDO"],
-    [{ nombre: "A".repeat(101) }, "NOMBRE_INVALIDO"],
-    [{ apellido: "   " }, "APELLIDO_INVALIDO"],
-    [{ apellido: "Paz!" }, "APELLIDO_INVALIDO"],
-    [{ celular: "3794123456" }, "CELULAR_INVALIDO"],
-    [{ celular: "+54379" }, "CELULAR_INVALIDO"],
-    [{ celular: "+0123456789" }, "CELULAR_INVALIDO"]
-  ])("RN2/RN3: datos %o → %s y no se guarda", async (cambios, codigo) => {
+    ["nombre vacío", { nombre: "" }, "NOMBRE_INVALIDO"],
+    ["nombre con números", { nombre: "Ana2" }, "NOMBRE_INVALIDO"],
+    ["nombre de 101 caracteres", { nombre: "A".repeat(101) }, "NOMBRE_INVALIDO"],
+    ["apellido solo con espacios", { apellido: "   " }, "APELLIDO_INVALIDO"],
+    ["apellido con símbolos", { apellido: "Paz!" }, "APELLIDO_INVALIDO"],
+    ["celular sin +", { celular: "3794123456" }, "CELULAR_INVALIDO"],
+    ["celular con menos de 8 dígitos", { celular: "+54379" }, "CELULAR_INVALIDO"],
+    ["celular que empieza con +0", { celular: "+0123456789" }, "CELULAR_INVALIDO"]
+  ])("RN2/RN3: %s → no se guarda", async (_d, cambios, codigo) => {
     const e = await errorDe(modificarDatosPersonalesCasoDeUso(10, datos(cambios)));
     expect(e.codigo).toBe(codigo);
     expect(e.estadoHttp).toBe(400);
