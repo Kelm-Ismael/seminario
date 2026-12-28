@@ -9,12 +9,13 @@ export interface EstadoSesion {
   revocada: boolean;        // este token fue cerrado con "Cerrar sesión"
 }
 
+// jti = identificador del token; en la tabla se guarda como id_sesion_revocada
 // Una sola consulta por pedido: versión, estado de la cuenta y si el token fue cerrado
 export const obtenerEstadoSesion = async (id_usuario: number, jti: string) => {
   const result = await pool.query<EstadoSesion>(
     `SELECT u.version_sesion,
             (u.id_estado_cuenta = ${idEstadoCuenta("activo")}) AS activa,
-            EXISTS (SELECT 1 FROM sesiones_revocadas r WHERE r.jti = $2) AS revocada
+            EXISTS (SELECT 1 FROM sesiones_revocadas r WHERE r.id_sesion_revocada = $2) AS revocada
      FROM usuarios u
      WHERE u.id_usuario = $1`,
     [id_usuario, jti]

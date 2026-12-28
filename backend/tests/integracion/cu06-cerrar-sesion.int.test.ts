@@ -44,7 +44,7 @@ describeConBase("CU-06 Cerrar sesión (integración con PostgreSQL)", () => {
     expect(r.status).toBe(200);
 
     const { jti, exp } = verificarTokenSesion(token)!;
-    const { rows } = await pool.query(`SELECT id_cliente, EXTRACT(EPOCH FROM expira_en::timestamptz)::bigint AS exp FROM sesiones_revocadas WHERE jti = $1`, [jti]);
+    const { rows } = await pool.query(`SELECT id_cliente, EXTRACT(EPOCH FROM expira_en::timestamptz)::bigint AS exp FROM sesiones_revocadas WHERE id_sesion_revocada = $1`, [jti]);
     expect(rows[0].id_cliente).toBe(id);
     expect(Math.abs(Number(rows[0].exp) - exp)).toBeLessThanOrEqual(1);
     expect(await eventos()).toContain("cierre_sesion");
@@ -93,13 +93,13 @@ describeConBase("CU-06 Cerrar sesión (integración con PostgreSQL)", () => {
 
   test("8. El proceso diario borra los tokens cerrados vencidos y deja los vigentes (RN6)", async () => {
     await pool.query(
-      `INSERT INTO sesiones_revocadas (jti, id_cliente, expira_en) VALUES ('vencido-${id}', $1, NOW() - interval '1 hour'), ('vigente-${id}', $1, NOW() + interval '1 hour')`,
+      `INSERT INTO sesiones_revocadas (id_sesion_revocada, id_cliente, expira_en) VALUES ('vencido-${id}', $1, NOW() - interval '1 hour'), ('vigente-${id}', $1, NOW() + interval '1 hour')`,
       [id]
     );
     const r = await depurarSesionesRevocadasCasoDeUso();
     expect(r.borradas).toBeGreaterThanOrEqual(1);
-    const { rows } = await pool.query(`SELECT jti FROM sesiones_revocadas WHERE id_cliente = $1 AND jti LIKE '%-${id}'`, [id]);
-    expect(rows.map((f) => f.jti)).toEqual([`vigente-${id}`]);
+    const { rows } = await pool.query(`SELECT id_sesion_revocada FROM sesiones_revocadas WHERE id_cliente = $1 AND id_sesion_revocada LIKE '%-${id}'`, [id]);
+    expect(rows.map((f) => f.id_sesion_revocada)).toEqual([`vigente-${id}`]);
   });
 });
 
